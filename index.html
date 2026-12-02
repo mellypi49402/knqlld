@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hệ thống Luyện đề Kỹ năng Quản lý &amp; Lãnh đạo</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; }
+
+    header {
+      background: var(--primary); color: #fff; padding: 12px 18px;
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .header-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 1.08rem; line-height: 1.3; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, button {
+      padding: 9px 12px; border-radius: 8px; border: none; font-size: 0.9rem; cursor: pointer; font-weight: 600;
+      min-height: 40px;
+    }
+    select { background: #fff; color: var(--text); max-width: 100%; }
+    .btn-submit { background: #22c55e; color: #fff; }
+    .btn-submit:hover:not(:disabled) { background: #16a34a; }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-reset { background: rgba(255,255,255,0.2); color: #fff; }
+    .btn-reset:hover { background: rgba(255,255,255,0.3); }
+    .btn-export {
+      background: #fff; color: var(--primary-dark); padding: 8px 14px; border-radius: 8px; font-size: 0.88rem;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-export:hover { background: #eff6ff; }
+    .timer {
+      background: rgba(0,0,0,0.28); padding: 6px 12px; border-radius: 8px;
+      font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap;
+    }
+
+    .container {
+      max-width: 1120px; margin: 18px auto; padding: 0 14px 28px;
+      display: grid; grid-template-columns: 1fr 280px; gap: 18px;
+    }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 18px 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 16px; border: 1px solid #e2e8f0;
+    }
+    .section-title {
+      font-size: 1.05rem; font-weight: 700; color: var(--primary-dark);
+      border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    .q-item, #essayScenarioBox, details.cheat-sheet { scroll-margin-top: 84px; }
+    .q-item { margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px dashed #cbd5e1; }
+    .q-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .q-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .q-title { font-weight: 600; margin-bottom: 10px; }
+    .q-header .q-title { margin-bottom: 0; flex: 1; }
+    .q-pts {
+      font-size: 0.78rem; font-weight: 700; color: var(--primary-dark);
+      background: #e0e7ff; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .q-score-tag {
+      display: inline-block; margin-top: 8px; font-size: 0.82rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 6px;
+    }
+    .q-score-tag.ok { background: var(--success-bg); color: #14532d; }
+    .q-score-tag.partial { background: var(--warn-bg); color: #78350f; }
+    .q-score-tag.bad { background: var(--danger-bg); color: #7f1d1d; }
+
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .opt-label {
+      display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px;
+      border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: 0.15s;
+      min-height: 44px;
+    }
+    .opt-label input[type="radio"] { margin-top: 4px; flex-shrink: 0; width: 18px; height: 18px; accent-color: var(--primary); }
+    .opt-label:hover { background: #f8fafc; border-color: #94a3b8; }
+    .opt-label.correct { background: var(--success-bg); border-color: var(--success); color: #14532d; font-weight: 600; }
+    .opt-label.wrong { background: var(--danger-bg); border-color: var(--danger); color: #7f1d1d; }
+
+    .explain {
+      margin-top: 10px; padding: 11px 14px; background: #eff6ff; border-left: 4px solid var(--primary);
+      border-radius: 6px; font-size: 0.9rem; display: none; color: #1e3a8a;
+    }
+    .vroom-ref, .scenario-ref {
+      margin-top: 6px; margin-bottom: 4px; display: inline-flex; align-items: center; gap: 5px; font-size: 0.84rem;
+      background: #f1f5f9; color: #1e40af; border: 1px solid #bfdbfe;
+      padding: 6px 10px; border-radius: 6px; font-weight: 600; min-height: 36px;
+    }
+    .vroom-ref:hover, .scenario-ref:hover { background: #dbeafe; }
+
+    .essay-scenario {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--primary);
+      border-radius: 8px; padding: 14px 16px; margin-bottom: 18px;
+    }
+    .essay-scenario p:first-child { margin-top: 0; }
+    .essay-scenario p:last-child { margin-bottom: 0; }
+
+    .sidebar { position: sticky; top: 74px; height: fit-content; }
+    .sidebar-header-mobile { display: none; }
+    .progress-meta {
+      font-size: 0.85rem; color: var(--muted); margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .nav-group-label {
+      font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase;
+      letter-spacing: 0.03em; margin: 10px 0 6px;
+    }
+    .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .nav-grid-essay { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .nav-btn {
+      padding: 8px 0; text-align: center; border-radius: 6px; border: 1px solid #cbd5e1;
+      background: #fff; font-size: 0.85rem; font-weight: 600; color: var(--text); min-height: 38px;
+    }
+    .nav-btn:hover { border-color: #94a3b8; background: #f8fafc; }
+    .nav-btn.partial { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .nav-btn.done { background: #dbeafe; border-color: #60a5fa; color: var(--primary-dark); }
+    .nav-btn.res-ok { background: var(--success); color: #fff; border-color: var(--success); }
+    .nav-btn.res-partial { background: var(--warn); color: #fff; border-color: var(--warn); }
+    .nav-btn.res-bad { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .sidebar-submit { width: 100%; margin-top: 14px; }
+
+    .table-scroll { overflow-x: auto; margin: 10px 0; -webkit-overflow-scrolling: touch; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 460px; }
+    table.data-table th, table.data-table td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: center; }
+    table.data-table th { background: #1e3a8a; color: #fff; }
+    table.data-table td:first-child { text-align: left; }
+
+    .short-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+    .input-group { display: flex; flex-direction: column; gap: 6px; background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .input-group label { font-size: 0.86rem; font-weight: 600; color: #334155; }
+    .input-group input, .input-group select {
+      padding: 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 16px; font-weight: 600; width: 100%;
+      background: #fff; color: var(--text); min-height: 44px;
+    }
+    .input-group.ok { border-color: var(--success); background: var(--success-bg); }
+    .input-group.bad { border-color: var(--danger); background: var(--danger-bg); }
+
+    .score-banner {
+      display: none; background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff;
+      padding: 18px 20px; border-radius: 12px; margin-bottom: 16px;
+    }
+    .score-banner-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px;
+    }
+    .score-banner h2 { margin: 0; font-size: 1.2rem; }
+    .score-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+    .score-box { background: rgba(255,255,255,0.16); padding: 8px 14px; border-radius: 8px; font-size: 0.94rem; }
+
+    details.cheat-sheet {
+      background: #f8fafc; border: 1px solid #93c5fd; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px;
+    }
+    details.cheat-sheet summary {
+      font-weight: 700; color: var(--primary-dark); cursor: pointer; font-size: 0.96rem;
+    }
+    .badge-style {
+      display: inline-block; padding: 2px 8px; border-radius: 5px; font-weight: 700; font-size: 0.82rem;
+      background: #dbeafe; color: #1e3a8a;
+    }
+
+    .mobile-bar { display: none; }
+    .sidebar-backdrop { display: none; }
+
+    @media (max-width: 860px) {
+      body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+      header { padding: 10px 12px; gap: 8px; }
+      header h1 { font-size: 0.98rem; }
+      .controls { width: 100%; }
+      #examSelect { flex: 1 1 100%; font-size: 0.88rem; }
+      #btnSubmit { display: none; }
+      .btn-reset { flex: 1; text-align: center; }
+      .timer { font-size: 0.9rem; }
+
+      .container { grid-template-columns: 1fr; padding: 0 10px 20px; margin-top: 12px; }
+      .card { padding: 14px 14px; border-radius: 10px; }
+      .q-item, #essayScenarioBox, details.cheat-sheet { scroll-margin-top: 124px; }
+      .short-inputs { grid-template-columns: 1fr; }
+
+      /* Sidebar thành ngăn kéo trượt từ dưới trên điện thoại */
+      .sidebar-backdrop.open {
+        display: block; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 190;
+      }
+      .sidebar {
+        position: fixed !important; left: 0; right: 0; bottom: 0; top: auto;
+        z-index: 200; transform: translateY(105%); transition: transform 0.25s ease;
+        max-height: 78vh; overflow-y: auto; padding: 0;
+      }
+      .sidebar.open { transform: translateY(0); }
+      .sidebar .card {
+        margin-bottom: 0; border-radius: 16px 16px 0 0;
+        padding-bottom: calc(18px + env(safe-area-inset-bottom));
+      }
+      .sidebar-header-mobile {
+        display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+      }
+      .btn-close-drawer {
+        background: #e2e8f0; color: var(--text); padding: 6px 12px; min-height: 36px; font-size: 0.85rem;
+      }
+
+      .mobile-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
+        background: #ffffff; border-top: 1px solid #cbd5e1;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 12px rgba(15,23,42,0.08);
+      }
+      .mobile-bar-nav {
+        background: #eff6ff; color: var(--primary-dark); border: 1px solid #bfdbfe;
+        flex: 1; font-size: 0.88rem;
+      }
+      .mobile-bar-submit { flex: 1; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>📘 Luyện Đề Kỹ Năng Quản Lý &amp; Lãnh Đạo</h1>
+  </div>
+  <div class="controls">
+    <select id="examSelect" onchange="loadExam()" aria-label="Chọn bộ đề">
+      <option value="random">🎲 Trộn đề hoàn toàn (20 TN + 1 TL ngẫu nhiên)</option>
+      <option value="0">Đề số 1 (Tự luận: EMV Điều kiện rủi ro)</option>
+      <option value="1">Đề số 2 (Tự luận: Ma trận RACI &amp; Ủy quyền ngược)</option>
+      <option value="2">Đề số 3 (Tự luận: Bất định Maximax/Minimax)</option>
+      <option value="3">Đề số 4 (Tự luận: Đa tiêu chí trọng số)</option>
+      <option value="4">Đề số 5 (Tự luận: Sơ đồ mạng CPM - Hội thảo)</option>
+      <option value="5">Đề số 6 (Tự luận: Sơ đồ mạng CPM - Giải chạy SV)</option>
+    </select>
+    <div class="timer" id="timer">60:00</div>
+    <button type="button" class="btn-submit" id="btnSubmit" onclick="submitExam()">Nộp bài &amp; Chấm</button>
+    <button type="button" class="btn-reset" onclick="loadExam()">🔄 Làm lại / Đổi câu</button>
+  </div>
+</header>
+
+<div class="container">
+  <main>
+    <div class="score-banner" id="scoreBanner">
+      <div class="score-banner-top">
+        <h2>🎯 Kết quả bài làm của bạn</h2>
+        <button type="button" class="btn-export" onclick="exportResultHTML()">💾 Xuất file kết quả (.html)</button>
+      </div>
+      <div class="score-grid">
+        <div class="score-box">Tổng điểm: <strong id="totalScore" style="font-size:1.25rem;">0/10</strong></div>
+        <div class="score-box">Trắc nghiệm (8đ): <strong id="mcScore">0/8</strong> (<span id="mcCount">0/20</span> câu)</div>
+        <div class="score-box">Tự luận (2đ): <strong id="essayScore">0/2</strong></div>
+      </div>
+    </div>
+
+    <!-- Bảng tra cứu nhanh Mô hình Vroom-Yetton -->
+    <details class="cheat-sheet" id="vroomCheatSheet">
+      <summary>📊 Bảng tra cứu nhanh Mô hình Vroom–Yetton (Thời gian &amp; Phát triển)</summary>
+      <p style="font-size:0.88rem; color:#334155; margin:8px 0;">
+        Dùng 7 tiêu chí đánh giá từ trái sang phải để chọn 1 trong 5 phong cách:
+        <span class="badge-style">Quyết định (Decide)</span> ·
+        <span class="badge-style">Tham vấn cá nhân (Consult Individually)</span> ·
+        <span class="badge-style">Tham vấn nhóm (Consult Group)</span> ·
+        <span class="badge-style">Tạo điều kiện (Facilitate)</span> ·
+        <span class="badge-style">Ủy quyền (Delegate)</span>
+      </p>
+
+      <h4 style="margin:12px 0 6px; color:#1e3a8a;">1. Bảng Định hướng Thời gian (Time-Driven Model — Ưu tiên tốc độ ra quyết định)</h4>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tình huống nhánh quyết định</th>
+              <th>Tầm quan trọng quyết định</th>
+              <th>Tầm quan trọng cam kết</th>
+              <th>Chuyên môn lãnh đạo</th>
+              <th>Khả năng nhóm đồng thuận nếu tự quyết</th>
+              <th>Nhóm ủng hộ mục tiêu chung</th>
+              <th>Chuyên môn của nhóm</th>
+              <th>Năng lực phối hợp nhóm</th>
+              <th>Phong cách tối ưu</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Nhánh 1:</strong> Việc gấp, sếp giỏi, không cần nhóm cam kết</td>
+              <td>Cao</td><td>Thấp</td><td>Cao</td><td>—</td><td>—</td><td>—</td><td>—</td>
+              <td><span class="badge-style">Quyết định</span></td>
+            </tr>
+            <tr>
+              <td><strong>Nhánh 2:</strong> Việc gấp, cần cam kết nhưng nhóm vẫn nghe theo nếu sếp quyết</td>
+              <td>Cao</td><td>Cao</td><td>Cao</td><td>Cao</td><td>—</td><td>—</td><td>—</td>
+              <td><span class="badge-style">Quyết định</span></td>
+            </tr>
+            <tr>
+              <td><strong>Nhánh 3:</strong> Việc gấp, cần cam kết, tự quyết dễ bị phản đối, nhóm ủng hộ mục tiêu</td>
+              <td>Cao</td><td>Cao</td><td>Cao/Thấp</td><td>Thấp</td><td>Cao</td><td>Cao/Thấp</td><td>Cao/Thấp</td>
+              <td><span class="badge-style">Tham vấn nhóm</span> (hoặc cá nhân nếu họp chung dễ xung đột)</td>
+            </tr>
+            <tr>
+              <td><strong>Nhánh 4:</strong> Sếp thiếu thông tin, nhóm ủng hộ mục tiêu nhưng chưa đủ năng lực tự quản</td>
+              <td>Cao</td><td>Cao/Thấp</td><td>Thấp</td><td>Thấp</td><td>Cao</td><td>Cao</td><td>Thấp</td>
+              <td><span class="badge-style">Tham vấn nhóm</span></td>
+            </tr>
+            <tr>
+              <td><strong>Nhánh 5:</strong> Sếp thiếu thông tin, cần cam kết, nhóm ủng hộ mục tiêu &amp; phối hợp tốt</td>
+              <td>Cao</td><td>Cao</td><td>Thấp</td><td>Thấp</td><td>Cao</td><td>Cao</td><td>Cao</td>
+              <td><span class="badge-style">Tạo điều kiện</span></td>
+            </tr>
+            <tr>
+              <td><strong>Nhánh 6:</strong> Việc ít quan trọng/không cần sếp can thiệp, nhóm đủ năng lực &amp; đồng thuận</td>
+              <td>Thấp</td><td>Cao</td><td>—</td><td>Thấp</td><td>Cao</td><td>Cao</td><td>Cao</td>
+              <td><span class="badge-style">Ủy quyền</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin:14px 0 6px; color:#0f766e;">2. Bảng Định hướng Phát triển (Development-Driven Model — Ưu tiên nâng cao năng lực nhóm, không gấp thời gian)</h4>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tình huống nhánh quyết định</th>
+              <th>Tầm quan trọng quyết định</th>
+              <th>Tầm quan trọng cam kết</th>
+              <th>Chuyên môn lãnh đạo</th>
+              <th>Khả năng đồng thuận nếu tự quyết</th>
+              <th>Nhóm ủng hộ mục tiêu chung</th>
+              <th>Chuyên môn của nhóm</th>
+              <th>Năng lực phối hợp nhóm</th>
+              <th>Phong cách tối ưu</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Nhánh A:</strong> Không cần cam kết nhóm, sếp nắm trọn chuyên môn</td>
+              <td>Cao</td><td>Thấp</td><td>Cao</td><td>—</td><td>—</td><td>—</td><td>—</td>
+              <td><span class="badge-style">Quyết định</span></td>
+            </tr>
+            <tr>
+              <td><strong>Nhánh B:</strong> Cần cam kết, nhóm ủng hộ mục tiêu nhưng chưa có kinh nghiệm/chuyên môn</td>
+              <td>Cao</td><td>Cao</td><td>Cao/Thấp</td><td>Thấp</td><td>Cao</td><td>Thấp</td><td>—</td>
+              <td><span class="badge-style">Tạo điều kiện</span> (Facilitate)</td>
+            </tr>
+            <tr>
+              <td><strong>Nhánh C:</strong> Cần cam kết, nhóm ủng hộ mục tiêu, có chuyên môn nhưng phối hợp nhóm chưa tốt</td>
+              <td>Cao</td><td>Cao</td><td>Cao/Thấp</td><td>Thấp</td><td>Cao</td><td>Cao</td><td>Thấp</td>
+              <td><span class="badge-style">Tạo điều kiện</span> (Facilitate)</td>
+            </tr>
+            <tr>
+              <td><strong>Nhánh D:</strong> Nhóm ủng hộ mục tiêu, có đủ chuyên môn VÀ phối hợp nhóm tốt</td>
+              <td>Cao/Thấp</td><td>Cao</td><td>—</td><td>Thấp</td><td>Cao</td><td>Cao</td><td>Cao</td>
+              <td><span class="badge-style">Ủy quyền</span> (Delegate)</td>
+            </tr>
+            <tr>
+              <td><strong>Nhánh E:</strong> Nhóm không ủng hộ mục tiêu chung (rủi ro lệch hướng nếu giao quyền)</td>
+              <td>Cao</td><td>Cao</td><td>Cao</td><td>Thấp</td><td>Thấp</td><td>—</td><td>—</td>
+              <td><span class="badge-style">Tham vấn cá nhân / nhóm</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="card">
+      <div class="section-title">
+        <span>PHẦN 1. TRẮC NGHIỆM (8 điểm — 20 câu)</span>
+        <span style="font-size:0.82rem; color:var(--muted); font-weight:500;">0,4 điểm / câu</span>
+      </div>
+      <div id="mcContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>PHẦN 2. TỰ LUẬN — CÂU 21, 22, 23 (2 điểm)</span>
+        <button type="button" id="btnSwapEssay" style="background:#e0e7ff; color:#1e3a8a; font-size:0.82rem; padding:6px 10px; min-height:36px;" onclick="randomizeEssayOnly()">🔄 Đổi bài tự luận khác</button>
+      </div>
+      <div id="essayContainer"></div>
+    </div>
+  </main>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileNav(false)"></div>
+  <aside class="sidebar" id="sidebarDrawer">
+    <div class="card">
+      <div class="sidebar-header-mobile">
+        <strong style="color:var(--primary-dark);">Danh sách câu hỏi</strong>
+        <button type="button" class="btn-close-drawer" onclick="toggleMobileNav(false)">✕ Đóng</button>
+      </div>
+      <div class="section-title" style="font-size:0.95rem;">
+        <span>Bảng câu hỏi</span>
+        <span id="progressCount" style="font-size:0.85rem;">0/23</span>
+      </div>
+      <div class="nav-group-label" style="margin-top:0;">Phần 1: Trắc nghiệm (1–20)</div>
+      <div class="nav-grid" id="navGridMC"></div>
+      <div class="nav-group-label">Phần 2: Tự luận (21–23)</div>
+      <div class="nav-grid-essay" id="navGridEssay"></div>
+      <button type="button" class="btn-submit sidebar-submit" id="btnSubmitSide" onclick="submitExam()">Nộp bài &amp; Chấm điểm</button>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:12px; margin-bottom:0;">
+        * Mẹo: Bấm vào mục <strong>Bảng tra cứu nhanh Mô hình Vroom–Yetton</strong> ở đầu trang bất cứ lúc nào gặp câu hỏi Vroom–Yetton.
+      </p>
+    </div>
+  </aside>
+</div>
+
+<!-- Thanh thao tác nhanh trên điện thoại -->
+<div class="mobile-bar">
+  <button type="button" class="mobile-bar-nav" onclick="toggleMobileNav(true)">
+    📋 Câu hỏi (<span id="mobileProgress">0/23</span>)
+  </button>
+  <button type="button" class="btn-submit mobile-bar-submit" id="btnSubmitMobile" onclick="submitExam()">
+    ✅ Nộp bài
+  </button>
+</div>
+
+<script>
+const EXAMS = [
+  // ==================== ĐỀ 1 ====================
+  {
+    name: "Đề số 1",
+    mc: [
+      { q: "Khi xây dựng kế hoạch quý mới, trưởng phòng A tập trung phân công rõ đầu việc, lập lịch kiểm tra tiến độ hằng tuần và chuẩn hóa biểu mẫu báo cáo; trong khi đó, trưởng phòng B thường xuyên truyền cảm hứng về tầm nhìn dài hạn và khuyến khích nhân viên thử nghiệm cách tiếp cận mới. Nhận định nào đúng?", opts: ["A. A thể hiện vai trò lãnh đạo, B thể hiện vai trò quản lý.", "B. B dựa vào quyền hạn chính thức nên thể hiện vai trò quản lý.", "C. Cả hai cùng thể hiện vai trò quản lý vì đều phụ trách nhân sự.", "D. A thể hiện vai trò quản lý, B thể hiện vai trò lãnh đạo; tổ chức cần cả hai.", "E. Không có đáp án đúng"], ans: 3, exp: "Quản lý tập trung lập kế hoạch, tổ chức, kiểm soát quy trình; lãnh đạo tập trung định hướng tầm nhìn và truyền cảm hứng." },
+      { q: "Trong bốn hoạt động sau của trưởng nhóm sự kiện, hoạt động nào thuộc chức năng hoạch định?", opts: ["A. Phân chia ban hậu cần, ban truyền thông và ban tài chính", "B. Xác định mục tiêu thu hút 500 người tham gia và lập lộ trình chuẩn bị trong 6 tuần", "C. Động viên thành viên khi gặp sự cố kỹ thuật lúc chạy thử", "D. Đối chiếu tiến độ thực tế với mốc thời gian đã đề ra", "E. Không có đáp án đúng"], ans: 1, exp: "Hoạch định là xác định mục tiêu và xây dựng kế hoạch/lộ trình hành động." },
+      { q: "Hệ thống thanh toán trực tuyến gặp lỗi gián đoạn ngay trước cao điểm bán hàng, cần xử lý trong vòng 24 giờ. Trưởng nhóm kỹ thuật nắm rõ phương án xử lý nhưng nếu tự áp đặt thì các kỹ sư dễ thiếu cam kết triển khai; nhóm có chuyên môn tốt và ủng hộ mục tiêu chung. Theo mô hình Vroom–Yetton (định hướng thời gian), phong cách phù hợp nhất là:", opts: ["A. Quyết định", "B. Tham vấn nhóm", "C. Tham vấn cá nhân", "D. Tạo điều kiện", "E. Không có đáp án đúng"], ans: 1, vroom: true, exp: "Tra bảng Định hướng thời gian (Nhánh 3): Gấp + Cần cam kết + Tự quyết dễ thiếu cam kết + Nhóm ủng hộ mục tiêu chung → Tham vấn nhóm." },
+      { q: "Ban điều hành muốn đổi mới quy trình đánh giá hiệu quả làm việc, thời gian không gấp. Nếu quản lý tự quyết, nhân viên khó đồng thuận; nhân viên ủng hộ mục tiêu chung nhưng chưa quen đánh giá theo KPI mới, và quản lý muốn nâng cao năng lực tự chủ của nhóm. Theo mô hình Vroom–Yetton (định hướng phát triển), phong cách phù hợp nhất là:", opts: ["A. Quyết định", "B. Tạo điều kiện", "C. Tham vấn nhóm", "D. Ủy quyền", "E. Không có đáp án đúng"], ans: 1, vroom: true, exp: "Tra bảng Định hướng phát triển (Nhánh B): Không gấp + Cần cam kết + Nhóm ủng hộ mục tiêu nhưng chưa có chuyên môn KPI mới → Tạo điều kiện." },
+      { q: "Giám đốc giao cho trưởng phòng Minh toàn quyền lựa chọn đơn vị cung cấp dịch vụ vệ sinh với hạn mức 150 triệu đồng. Đơn vị Minh chọn làm trễ lịch và gây mất an toàn khu vực chung. Ban Giám đốc yêu cầu làm rõ trách nhiệm. Nhận định nào đúng?", opts: ["A. Minh chịu trách nhiệm cuối cùng trước Ban Giám đốc thay cho giám đốc.", "B. Trách nhiệm chuyển hoàn toàn sang nhà cung cấp dịch vụ.", "C. Giám đốc vẫn chịu trách nhiệm giải trình cuối cùng; Minh chịu trách nhiệm với giám đốc.", "D. Vì đã ủy quyền nên không ai phải chịu trách nhiệm.", "E. Không có đáp án đúng"], ans: 2, exp: "Trong ủy quyền, quyền hạn được giao nhưng trách nhiệm giải trình cuối cùng vẫn thuộc về người ủy quyền." },
+      { q: "Bạn Lan là chuyên viên phân tích dữ liệu có 5 năm kinh nghiệm, làm việc độc lập rất tốt và có động lực cao với dự án mới. Tuy nhiên, quản lý mới lại kiểm soát từng dòng lệnh và yêu cầu xin phép trước mọi thao tác nhỏ. Theo Hersey & Blanchard, phong cách phù hợp với mức sẵn sàng của Lan là:", opts: ["A. S1 – Chỉ đạo", "B. S2 – Huấn luyện", "C. S3 – Hỗ trợ", "D. S4 – Ủy quyền", "E. Không có đáp án đúng"], ans: 3, exp: "Nhân viên có năng lực cao + động lực/tự tin cao (R4) → S4 Ủy quyền." },
+      { q: "Anh Khoa tin rằng mình đủ năng lực làm báo cáo tài chính, được tự chọn công cụ xử lý, nhận thấy kết quả của mình ảnh hưởng trực tiếp tới quyết định đầu tư và cảm thấy công ty đánh giá công bằng. Tuy nhiên, anh thấy công việc này không mang lại giá trị ý nghĩa nào cho bản thân. Chiều trao quyền nào đang thiếu?", opts: ["A. Năng lực", "B. Tự quyết", "C. Ý nghĩa", "D. Tin cậy", "E. Không có đáp án đúng"], ans: 2, exp: "5 chiều trao quyền: Năng lực, Tự quyết, Ý nghĩa, Ảnh hưởng, Tin cậy. Anh Khoa thiếu chiều Ý nghĩa." },
+      { q: "Khi giao việc cho nhân viên, trưởng nhóm thường xuyên bỏ qua bước giao quyền hạn tương xứng và luôn nhảy vào làm thay mỗi khi nhân viên gặp vướng mắc, khiến nhân viên ngày càng thụ động và mang vấn đề lên nhờ giải quyết. Hiện tượng nào đang diễn ra?", opts: ["A. Ủy quyền quá muộn và phân tán quyền lực", "B. Ủy quyền ngược và thiếu nhất quán trong trao quyền", "C. Trao quyền đầy đủ nhưng thiếu kiểm soát", "D. Phân cấp quá mức theo chiều ngang", "E. Không có đáp án đúng"], ans: 1, exp: "Nhân viên đẩy ngược vấn đề lên cho quản lý làm thay là ủy quyền ngược." },
+      { q: "Một nhân viên mới chuyển đến thành phố lớn đã có mức thu nhập đủ trang trải sinh hoạt và hợp đồng lao động ổn định, nhưng thường xuyên làm việc một mình, không hòa nhập với đồng nghiệp và có dấu hiệu chán nản. Theo Maslow, nhóm nhu cầu nào đang thiếu hụt nổi bật?", opts: ["A. Sinh lý", "B. Xã hội", "C. Được tôn trọng", "D. Tự thể hiện", "E. Không có đáp án đúng"], ans: 1, exp: "Đã thỏa mãn sinh lý và an toàn, đang thiếu kết nối/thuộc về tập thể → Nhu cầu xã hội." },
+      { q: "Công ty cân nhắc các biện pháp cải thiện mức độ gắn kết và hăng say làm việc: (A) sửa lại hệ thống điều hòa bị hỏng; (B) ban hành nội quy chấm công nghiêm ngặt hơn; (C) giao nhiệm vụ có tính thử thách kèm cơ hội phát triển năng lực; (D) tăng phụ cấp gửi xe. Theo Herzberg, phương án nào thuộc nhóm yếu tố động lực?", opts: ["A. Phương án A", "B. Phương án B", "C. Phương án C", "D. Phương án D", "E. Không có đáp án đúng"], ans: 2, exp: "Bản thân công việc thử thách và cơ hội phát triển thuộc nhóm yếu tố động lực (Motivators)." },
+      { q: "Chị Hà thích làm việc với các chỉ tiêu rõ ràng có độ thử thách vừa sức, mong muốn nhận phản hồi nhanh về kết quả của mình và không thích phụ thuộc quá nhiều vào sự phối hợp của tập thể. Theo McClelland, cách giao việc phù hợp nhất với chị Hà là:", opts: ["A. Giao chỉ tiêu cá nhân rõ ràng, đo lường được và phản hồi thường xuyên", "B. Giao điều hành một dự án lớn mang tính quyền lực hành chính cao", "C. Bố trí làm việc nhóm đông người để tăng gắn kết xã hội", "D. Giao giải quyết tranh chấp nội bộ giữa các phòng ban", "E. Không có đáp án đúng"], ans: 0, exp: "Biểu hiện điển hình của người có nhu cầu thành tựu cao (nAch)." },
+      { q: "Công ty áp dụng mức thưởng doanh số giống hệt nhau cho mọi nhân viên dù hiệu quả bán hàng chênh lệch lớn. Một nhân viên xuất sắc tin rằng mình hoàn toàn có thể đạt mức doanh số cao và rất cần tiền thưởng, nhưng lại không nỗ lực thêm vì cho rằng cố gắng thêm cũng không đổi được phần thưởng tương xứng. Theo thuyết kỳ vọng của Vroom, yếu tố nào đang ở mức rất thấp?", opts: ["A. E (Kỳ vọng)", "B. I (Công cụ)", "C. V (Giá trị)", "D. Cả E và V", "E. Không có đáp án đúng"], ans: 1, exp: "Nhân viên không thấy mối liên hệ giữa kết quả đạt được và phần thưởng → I (Instrumentality) thấp." },
+      { q: "Nam và Hùng làm cùng vị trí nhưng Nam xử lý khối lượng hồ sơ nhiều hơn hẳn trong khi nhận thu nhập tương đương. Khi nhận thấy sự chênh lệch này, Nam quyết định giảm tốc độ làm việc cho tương xứng với mức đãi ngộ. Theo thuyết công bằng của Adams, Nam đang phản ứng theo hướng nào?", opts: ["A. Tăng đầu vào để cân bằng tỷ lệ", "B. Giảm nỗ lực (đầu vào) vì cảm thấy bị thiệt", "C. Tự hợp lý hóa rằng Hùng có thâm niên cao hơn", "D. Thay đổi thước đo so sánh sang người khác có thu nhập thấp hơn", "E. Không có đáp án đúng"], ans: 1, exp: "Khi cảm thấy bị bất công (thiệt), cá nhân có xu hướng giảm đầu vào (nỗ lực)." },
+      { q: "Chị Trang luôn khẳng định mình là người làm việc khoa học, không bao giờ để sát hạn mới làm, nhưng thực tế chị thường xuyên thức khuya làm gấp vào phút chót. Cảm thấy áy náy vì sự mâu thuẫn này, chị quyết định lập kế hoạch làm việc sớm hơn từng ngày. Theo Festinger, chị Trang đã giảm bất hòa nhận thức bằng cách nào?", opts: ["A. Thay đổi nhận thức để biện minh cho hành vi", "B. Thêm nhận thức mới để giảm mức độ quan trọng", "C. Thay đổi hành vi cho phù hợp với nhận thức", "D. Phớt lờ sự mâu thuẫn giữa hành vi và nhận thức", "E. Không có đáp án đúng"], ans: 2, exp: "Chị Trang điều chỉnh hành vi làm việc để khớp với niềm tin/nhận thức của mình." },
+      { q: "Nhân viên chăm sóc khách hàng hoàn thành xuất sắc chỉ tiêu phản hồi đúng hạn trong 2 tháng liên tiếp nên được quản lý gỡ bỏ quy định phải báo cáo giải trình chi tiết từng cuộc gọi thường ngày. Theo thuyết củng cố, đây là hình thức nào?", opts: ["A. Tăng cường tích cực", "B. Giảm tiêu cực", "C. Hình phạt", "D. Dập tắt", "E. Không có đáp án đúng"], ans: 1, exp: "Gỡ bỏ một yếu tố gây phiền toái/khó chịu để khuyến khích hành vi tốt tiếp diễn là Giảm tiêu cực (Negative Reinforcement)." },
+      { q: "Trong một nhóm dự án có mục tiêu chất lượng rất cao, các thành viên thoải mái đặt câu hỏi, thừa nhận sai sót sớm để cùng sửa và góp ý thẳng thắn cho nhau mà không sợ bị chế giễu hay trừng phạt. Theo ma trận tâm lý an toàn và chuẩn mực trách nhiệm, nhóm đang ở vùng nào?", opts: ["A. Vùng thoải mái", "B. Vùng thờ ơ", "C. Vùng lo âu", "D. Vùng học hỏi", "E. Không có đáp án đúng"], ans: 3, exp: "Tâm lý an toàn cao + Chuẩn mực trách nhiệm cao = Vùng học hỏi (Learning Zone)." },
+      { q: "Khi giảng viên hướng dẫn thao tác trên phần mềm mới, một số sinh viên không quan sát màn hình mà mải trò chuyện riêng, dẫn đến không thể thực hiện đúng thao tác ngay sau đó. Theo Bandura, quá trình học tập xã hội bị gián đoạn ở giai đoạn nào?", opts: ["A. Chú ý", "B. Ghi nhớ", "C. Tái hiện", "D. Củng cố", "E. Không có đáp án đúng"], ans: 0, exp: "4 bước học tập xã hội: Chú ý → Ghi nhớ → Tái hiện → Củng cố." },
+      { q: "Nhóm sinh viên đã vượt qua giai đoạn tranh luận gay gắt ban đầu, thống nhất được quy tắc phối hợp, phân chia nhiệm vụ rõ ràng và gắn kết hơn. Theo mô hình Tuckman, nhóm đang ở giai đoạn nào và trưởng nhóm nên làm gì?", opts: ["A. Hình thành – làm rõ mục tiêu và nguyên tắc làm việc chung", "B. Xung đột – hòa giải bất đồng và so sánh phương án theo tiêu chí", "C. Định chuẩn – củng cố cam kết và phòng tránh tư duy bầy đàn", "D. Hiệu suất cao – giao toàn quyền tự vận hành không cần định hướng", "E. Không có đáp án đúng"], ans: 2, exp: "Giai đoạn Định chuẩn (Norming) cần củng cố cam kết và đề phòng Groupthink." },
+      { q: "Trước khi triển khai một dự án thử nghiệm hoàn toàn mới, trưởng nhóm nói: 'Đây là hướng đi mới của nhóm, sai sót ban đầu là điều có thể xảy ra, điều quan trọng là mọi người thẳng thắn chỉ ra rủi ro sớm để cùng điều chỉnh.' Phát biểu này thuộc bước nào trong xây dựng tâm lý an toàn?", opts: ["A. Đặt khung", "B. Mời góp ý", "C. Đáp lại tích cực", "D. Phân bổ trọng số", "E. Không có đáp án đúng"], ans: 0, exp: "Đặt khung (Framing): định vị công việc là học hỏi/thử nghiệm và bình thường hóa sai sót." },
+      { q: "Hai thành viên tranh cãi gay gắt về cách trình bày slide ngay trước giờ thuyết trình quan trọng. Trưởng nhóm đề nghị tạm gác tranh luận để tập trung hoàn thành phần thuyết trình, sau đó sẽ trao đổi lại. Theo Thomas–Kilmann, trưởng nhóm đang sử dụng phong cách xử lý xung đột nào?", opts: ["A. Hợp tác", "B. Thỏa hiệp", "C. Ép buộc", "D. Né tránh", "E. Không có đáp án đúng"], ans: 3, exp: "Tạm trì hoãn xung đột khi thời điểm chưa phù hợp là Né tránh (Avoiding)." }
+    ],
+    essay: {
+      scenario: `
+        <p><strong>Tình huống (Ra quyết định điều kiện rủi ro - EMV):</strong> Một câu lạc bộ sinh viên tổ chức <em>Đêm nhạc gây quỹ từ thiện</em> và cần chọn quy mô địa điểm: <strong>S1</strong> (Hội trường nhỏ), <strong>S2</strong> (Nhà văn hóa quận), <strong>S3</strong> (Sân khấu ngoài trời). Lợi nhuận/lỗ (triệu đồng) theo 3 kịch bản nhu cầu vé như sau:</p>
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Phương án</th><th>Nhu cầu Cao (P = 0.3)</th><th>Nhu cầu TB (P = 0.5)</th><th>Nhu cầu Thấp (P = 0.2)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>S1 — Hội trường nhỏ</strong></td><td>25</td><td>20</td><td>15</td></tr>
+            <tr><td><strong>S2 — Nhà văn hóa quận</strong></td><td>50</td><td>30</td><td>-10</td></tr>
+            <tr><td><strong>S3 — Sân khấu ngoài trời</strong></td><td>80</td><td>25</td><td>-35</td></tr>
+          </tbody>
+        </table></div>
+      `,
+      questions: [
+        {
+          num: 21,
+          prompt: "Xác định điều kiện ra quyết định của bài toán trên.",
+          fields: [
+            { id: "e1_cond", label: "Điều kiện ra quyết định", type: "select", options: ["", "Chắc chắn", "Rủi ro", "Bất định"], ans: "Rủi ro", pts: 0.4 }
+          ],
+          exp: "Tình huống thuộc điều kiện <strong>Rủi ro</strong> vì đã biết xác suất xảy ra của từng kịch bản nhu cầu (P = 0.3; 0.5; 0.2)."
+        },
+        {
+          num: 22,
+          prompt: "Tính giá trị kỳ vọng theo tiền tệ (EMV) của các phương án và chọn phương án tối ưu.",
+          fields: [
+            { id: "e1_s1", label: "a) Giá trị kỳ vọng EMV của S1 (triệu đồng)", type: "number", ans: "20.5", pts: 0.3 },
+            { id: "e1_s2", label: "b) Giá trị kỳ vọng EMV của S2 (triệu đồng)", type: "number", ans: "28", pts: 0.3 },
+            { id: "e1_s3", label: "c) Giá trị kỳ vọng EMV của S3 (triệu đồng)", type: "number", ans: "29.5", pts: 0.3 },
+            { id: "e1_best", label: "d) Phương án tối ưu theo EMV", type: "select", options: ["", "S1", "S2", "S3"], ans: "S3", pts: 0.3 }
+          ],
+          exp: "EMV(S1) = 25×0.3 + 20×0.5 + 15×0.2 = <strong>20.5</strong>; EMV(S2) = 50×0.3 + 30×0.5 + (-10)×0.2 = <strong>28</strong>; EMV(S3) = 80×0.3 + 25×0.5 + (-35)×0.2 = <strong>29.5</strong> → Phương án tối ưu theo EMV là <strong>S3</strong>."
+        },
+        {
+          num: 23,
+          prompt: "Nếu ban tổ chức áp dụng tiêu chuẩn né tránh rủi ro tuyệt đối (không chấp nhận thua lỗ), nên chọn phương án nào?",
+          fields: [
+            { id: "e1_safe", label: "Phương án né tránh rủi ro tuyệt đối", type: "select", options: ["", "S1", "S2", "S3"], ans: "S1", pts: 0.4 }
+          ],
+          exp: "Nếu né tránh rủi ro tuyệt đối, chọn <strong>S1</strong> vì ngay cả trong kịch bản xấu nhất (nhu cầu thấp) vẫn thu lãi 15 triệu đồng, không bị lỗ như S2 (-10) và S3 (-35)."
+        }
+      ]
+    }
+  },
+
+  // ==================== ĐỀ 2 ====================
+  {
+    name: "Đề số 2",
+    mc: [
+      { q: "Khi triển khai một thay đổi lớn trong doanh nghiệp, nhà quản lý tập trung thiết lập quy trình, phân bổ nguồn lực và giám sát chuẩn mực vận hành, trong khi nhà lãnh đạo định hướng tầm nhìn, tạo niềm tin và khơi dậy sự đồng lòng vượt qua biến động. Nhận định nào đúng?", opts: ["A. Quản lý và lãnh đạo hoàn toàn tách biệt, không thể tồn tại ở cùng một người.", "B. Lãnh đạo chỉ liên quan đến việc ra mệnh lệnh hành chính trong tổ chức.", "C. Quản lý giúp duy trì trật tự và hoàn thành kế hoạch, lãnh đạo tạo định hướng và sự dẫn dắt; cả hai đều cần thiết.", "D. Chỉ nhà quản lý mới có khả năng tác động đến động lực của nhân viên.", "E. Không có đáp án đúng"], ans: 2, exp: "Quản lý và lãnh đạo bổ trợ cho nhau trong tổ chức." },
+      { q: "Giám đốc chi nhánh thực hiện bốn công việc: (1) xây dựng kế hoạch mở rộng thị phần năm tới; (2) sắp xếp cơ cấu phòng ban và phân định tuyến báo cáo; (3) khích lệ tinh thần đội ngũ bán hàng; (4) so sánh doanh số thực tế với chỉ tiêu. Công việc nào thuộc chức năng kiểm soát?", opts: ["A. Công việc (1)", "B. Công việc (2)", "C. Công việc (3)", "D. Công việc (4)", "E. Không có đáp án đúng"], ans: 3, exp: "Kiểm soát là đo lường kết quả thực tế, đối chiếu chuẩn mực và điều chỉnh." },
+      { q: "Một sự cố rò rỉ dữ liệu khách hàng vừa được phát hiện, cần đưa ra phương án ứng phó khẩn cấp ngay trong hôm nay. Trưởng bộ phận an ninh mạng có chuyên môn cao nhất về vấn đề này, quyết định rất quan trọng và cần thực thi ngay lập tức. Theo mô hình Vroom–Yetton (định hướng thời gian), phong cách phù hợp nhất là:", opts: ["A. Quyết định", "B. Tham vấn nhóm", "C. Tham vấn cá nhân", "D. Tạo điều kiện", "E. Không có đáp án đúng"], ans: 0, vroom: true, exp: "Tra bảng Định hướng thời gian (Nhánh 1/2): Khẩn cấp + Quản lý đủ chuyên môn + Không vướng phản đối → Quyết định." },
+      { q: "Trưởng phòng Marketing muốn chọn nền tảng quản trị dự án mới cho nhóm; quyết định quan trọng và cần mọi người cam kết sử dụng lâu dài. Nếu trưởng phòng tự quyết, nhóm khó chấp nhận; các thành viên có tinh thần hợp tác tốt nhưng chưa có kinh nghiệm đánh giá công cụ, và quản lý muốn tận dụng cơ hội này để phát triển năng lực nhóm. Theo mô hình Vroom–Yetton (định hướng phát triển), phong cách phù hợp nhất là:", opts: ["A. Quyết định", "B. Tham vấn nhóm", "C. Tạo điều kiện", "D. Ủy quyền", "E. Không có đáp án đúng"], ans: 2, vroom: true, exp: "Tra bảng Định hướng phát triển (Nhánh B): Cần cam kết nhóm + Nhóm ủng hộ mục tiêu nhưng chưa có chuyên môn đánh giá công cụ → Tạo điều kiện." },
+      { q: "Trưởng ban tổ chức giao cho thành viên Tùng quyền ký hợp đồng thuê âm thanh ánh sáng trong phạm vi ngân sách 80 triệu đồng. Do không kiểm tra kỹ năng lực nhà cung cấp, thiết bị gặp sự cố nghiêm trọng trong sự kiện. Ai chịu trách nhiệm giải trình cuối cùng?", opts: ["A. Nhà cung cấp âm thanh ánh sáng", "B. Tùng chịu trách nhiệm cuối cùng thay cho trưởng ban", "C. Trưởng ban tổ chức vẫn chịu trách nhiệm cuối cùng; Tùng chịu trách nhiệm với trưởng ban", "D. Không ai chịu trách nhiệm vì sự kiện đã diễn ra", "E. Không có đáp án đúng"], ans: 2, exp: "Người ủy quyền luôn giữ trách nhiệm giải trình cuối cùng." },
+      { q: "Nhân viên Quang đã làm việc 4 năm, có năng lực chuyên môn vững và rất chủ động với các nhiệm vụ thường lệ, nhưng gần đây có phần chững lại về động lực khi nhận dự án mới. Theo Hersey & Blanchard, phong cách phù hợp nhất với Quang là:", opts: ["A. S1 – Chỉ đạo", "B. S2 – Huấn luyện", "C. S3 – Hỗ trợ", "D. S4 – Ủy quyền", "E. Không có đáp án đúng"], ans: 2, exp: "Năng lực cao nhưng thiếu động lực/tự tin (R3) → S3 Hỗ trợ (ít chỉ đạo, nhiều động viên)." },
+      { q: "Chị Linh cảm thấy mình làm được nhiệm vụ được giao, được quyền chủ động lựa chọn phương pháp làm việc, thấy công việc có ý nghĩa đối với khách hàng và tin rằng tổ chức đối xử công bằng. Tuy nhiên, chị thấy ý kiến của mình không tạo ra tác động thực tế nào đến quyết định chung của bộ phận. Chiều trao quyền nào đang thiếu?", opts: ["A. Năng lực", "B. Tự quyết", "C. Ảnh hưởng", "D. Tin cậy", "E. Không có đáp án đúng"], ans: 2, exp: "Chiều Ảnh hưởng (Impact): mức độ cá nhân tin rằng mình tạo ra tác động đến kết quả chung." },
+      { q: "Khi họp giao ban, giám đốc thường xuyên gọi thẳng từng nhân viên cấp dưới để giao việc mới mà không thông báo cho trưởng bộ phận, dẫn đến tình trạng quá tải và chồng chéo nhiệm vụ. Giám đốc đang vi phạm nguyên tắc nào trong quản lý/ủy quyền?", opts: ["A. Bắt đầu từ kết quả mong muốn", "B. Ủy quyền đúng tuyến, không bỏ qua cấp bậc", "C. Làm rõ hệ quả của công việc", "D. Hỗ trợ thông tin và nguồn lực", "E. Không có đáp án đúng"], ans: 1, exp: "Giao việc vượt cấp làm phá vỡ tuyến báo cáo và gây chồng chéo." },
+      { q: "Một nhân viên đã ổn định chỗ ở, thu nhập và có quan hệ tốt với đồng nghiệp, nhưng mong muốn được ghi nhận thành tích xuất sắc và thăng tiến lên vị trí cao hơn. Theo Maslow, nhu cầu nào đang chi phối mạnh mẽ hành vi của nhân viên này?", opts: ["A. Sinh lý", "B. An toàn", "C. Xã hội", "D. Được tôn trọng", "E. Không có đáp án đúng"], ans: 3, exp: "Mong muốn được ghi nhận, địa vị, thăng tiến thuộc tầng Nhu cầu được tôn trọng." },
+      { q: "Theo lý thuyết hai yếu tố của Herzberg, yếu tố nào dưới đây nếu thiếu hoặc kém sẽ gây bất mãn, nhưng cải thiện tốt cũng chỉ đưa trạng thái về 'không bất mãn' chứ chưa hẳn tạo động lực bứt phá?", opts: ["A. Sự công nhận thành tích", "B. Tính thử thách của bản thân công việc", "C. Cơ hội phát triển nghề nghiệp", "D. Chính sách công ty và điều kiện làm việc", "E. Không có đáp án đúng"], ans: 3, exp: "Chính sách công ty, điều kiện làm việc, lương cơ bản là yếu tố duy trì (Hygiene factors)." },
+      { q: "Bạn An luôn muốn tự mình chịu trách nhiệm với những nhiệm vụ khó, thích có cơ hội thể hiện ảnh hưởng và dẫn dắt người khác đạt mục tiêu chung. Theo McClelland, nhu cầu nổi bật ở An là:", opts: ["A. Nhu cầu thành tựu (nAch)", "B. Nhu cầu quyền lực (nPow)", "C. Nhu cầu gắn kết (nAff)", "D. Nhu cầu sinh tồn", "E. Không có đáp án đúng"], ans: 1, exp: "Thích dẫn dắt và tạo ảnh hưởng lên người khác là Nhu cầu quyền lực (nPow)." },
+      { q: "Công ty treo thưởng chuyến du lịch nghỉ dưỡng nếu đạt mốc doanh số cao, nhưng nhân viên tin rằng dù có cố gắng hết sức cũng khó đạt được mốc này do thị trường quá khó khăn. Theo thuyết kỳ vọng của Vroom, nhân tố nào đang bị suy giảm nghiêm trọng?", opts: ["A. E (Kỳ vọng: nỗ lực dẫn đến kết quả)", "B. I (Công cụ: kết quả dẫn đến phần thưởng)", "C. V (Giá trị: mức độ hấp dẫn của phần thưởng)", "D. Cả I và V", "E. Không có đáp án đúng"], ans: 0, exp: "Không tin nỗ lực có thể đạt được mục tiêu → E (Expectancy) giảm." },
+      { q: "Hai nhân viên cùng hoàn thành khối lượng công việc tương đương; một người được khen ngợi công khai và thưởng thêm, còn người kia không nhận được gì. Người bị thiệt cảm thấy mất cân bằng và có xu hướng tìm lý do để tự trấn an rằng đồng nghiệp kia 'chỉ gặp may'. Theo Adams, đây là biểu hiện của:", opts: ["A. Tăng nỗ lực để vượt lên", "B. Tự hợp lý hóa / điều chỉnh nhận thức để giảm cảm giác bất công", "C. Đề nghị tăng khối lượng công việc của bản thân", "D. Chuyển sang trạng thái được lợi", "E. Không có đáp án đúng"], ans: 1, exp: "Điều chỉnh nhận thức về người đối chiếu để giảm căng thẳng bất công." },
+      { q: "Một quản lý luôn đề cao việc tôn trọng thời gian nghỉ ngơi cuối tuần của nhân viên, nhưng lại gửi yêu cầu chỉnh sửa báo cáo gấp vào tối Chủ nhật. Nhận ra sự mâu thuẫn này, người quản lý tự nhủ: 'Thật ra chỉnh sửa nhẹ lúc này cũng chỉ mất 15 phút, không ảnh hưởng gì nhiều.' Theo Festinger, đây là cách giảm bất hòa nhận thức nào?", opts: ["A. Thay đổi hành vi cho phù hợp với nhận thức", "B. Điều chỉnh nhận thức để biện minh cho hành vi", "C. Loại bỏ hoàn toàn nhận thức ban đầu", "D. Tăng mức độ căng thẳng để tự ép buộc", "E. Không có đáp án đúng"], ans: 1, exp: "Giảm tầm quan trọng của hành vi mâu thuẫn để biện minh." },
+      { q: "Một nhân viên thường xuyên đi làm muộn; sau khi trưởng nhóm ngừng việc khen ngợi và ưu tiên giao các dự án hấp dẫn cho người này, hành vi đi muộn giảm dần. Theo thuyết củng cố, quản lý đã sử dụng cơ chế nào?", opts: ["A. Tăng cường tích cực", "B. Giảm tiêu cực", "C. Dập tắt", "D. Củng cố gián đoạn", "E. Không có đáp án đúng"], ans: 2, exp: "Ngừng cung cấp phần thưởng tích cực trước đó để làm suy yếu hành vi không mong muốn là Dập tắt (Extinction)." },
+      { q: "Trong một nhóm làm việc, quản lý đặt kỳ vọng rất cao về chất lượng nhưng lại thường xuyên mỉa mai, quy kết cá nhân khi có sai sót, khiến các thành viên giấu lỗi và ngại nêu ý kiến trái chiều. Nhóm này đang ở vùng nào theo mô hình tâm lý an toàn?", opts: ["A. Vùng học hỏi", "B. Vùng thoải mái", "C. Vùng lo âu", "D. Vùng thờ ơ", "E. Không có đáp án đúng"], ans: 2, exp: "Chuẩn mực trách nhiệm cao + Tâm lý an toàn thấp = Vùng lo âu (Anxiety Zone)." },
+      { q: "Sau khi quan sát một đồng nghiệp thao tác mẫu chuẩn xác, nhân viên thực hành lại quy trình và được trưởng nhóm ghi nhận kịp thời, từ đó thực hiện thành thạo ở các lần sau. Theo Bandura, giai đoạn nào giúp hành vi được duy trì và lặp lại?", opts: ["A. Chú ý", "B. Ghi nhớ", "C. Tái hiện", "D. Củng cố", "E. Không có đáp án đúng"], ans: 3, exp: "Sự ghi nhận/phần thưởng thuộc bước Củng cố (Reinforcement)." },
+      { q: "Trong giai đoạn đầu thành lập nhóm, các thành viên còn dè dặt, chưa rõ mục tiêu cụ thể và thường chờ trưởng nhóm chỉ định từng việc. Theo mô hình Tuckman, trưởng nhóm nên ưu tiên hành động nào?", opts: ["A. Khuyến khích phản biện để chống tư duy bầy đàn", "B. Làm rõ mục tiêu, kỳ vọng, phân vai ban đầu và thống nhất kênh liên lạc", "C. Giao toàn quyền tự quản và rút khỏi quá trình điều phối", "D. Tổng kết bài học và giải tán nhóm", "E. Không có đáp án đúng"], ans: 1, exp: "Giai đoạn Hình thành (Forming) cần định hướng rõ mục tiêu, vai trò và quy tắc ban đầu." },
+      { q: "Khi có thành viên thẳng thắn chỉ ra lỗ hổng trong kế hoạch ngân sách của nhóm, trưởng nhóm đáp lại: 'Cảm ơn bạn đã phát hiện sớm điểm này, nhờ vậy nhóm tránh được rủi ro lớn. Hãy cùng xem cần điều chỉnh mục nào.' Hành động này thuộc bước nào trong xây dựng tâm lý an toàn?", opts: ["A. Đặt khung", "B. Mời góp ý", "C. Đáp lại tích cực", "D. Lập ma trận RACI", "E. Không có đáp án đúng"], ans: 2, exp: "Ghi nhận, cảm ơn và hướng tới giải pháp khi nhân viên nêu lỗi là Đáp lại tích cực." },
+      { q: "Hai bộ phận bất đồng về việc phân bổ ngân sách quảng cáo; sau khi cùng phân tích dữ liệu hiệu quả từng kênh và điều chỉnh kế hoạch để đáp ứng mục tiêu chung của cả hai bên, họ đạt được giải pháp tối ưu. Theo Thomas–Kilmann, đây là phong cách nào?", opts: ["A. Hợp tác", "B. Nhượng bộ", "C. Ép buộc", "D. Né tránh", "E. Không có đáp án đúng"], ans: 0, exp: "Thỏa mãn cao cả hai bên (win-win) thông qua giải quyết vấn đề chung là Hợp tác." }
+    ],
+    essay: {
+      scenario: `
+        <p><strong>Tình huống (Ma trận RACI &amp; Ủy quyền ngược):</strong> Phòng Truyền thông có 4 người: <strong>Hùng</strong> (Trưởng phòng), <strong>Lan</strong> (Nội dung), <strong>Minh</strong> (Thiết kế), <strong>Nam</strong> (Vận hành). Tiến độ trễ vì: (1) Đầu việc <em>Phê duyệt thông điệp</em> không ai chốt cuối cùng; (2) Đầu việc <em>Thiết kế key visual</em>, Minh phải xin ý kiến tất cả mọi người; (3) Khi gặp khó với nhà cung cấp, Nam nhắn: <em>"Anh Hùng xử lý giúp em ca này với"</em> và anh Hùng làm thay.</p>
+      `,
+      questions: [
+        {
+          num: 21,
+          prompt: "Nhận diện các vấn đề quản lý đang xảy ra ở biểu hiện (1) và (3).",
+          fields: [
+            { id: "e2_err1", label: "a) Biểu hiện (1) thiếu vai trò nào trong RACI?", type: "select", options: ["", "R", "A", "C", "I"], ans: "A", pts: 0.3 },
+            { id: "e2_rev", label: "b) Biểu hiện (3) gọi là hiện tượng gì?", type: "select", options: ["", "Ủy quyền ngược", "Ủy quyền đúng tuyến", "Tư duy bầy đàn"], ans: "Ủy quyền ngược", pts: 0.3 }
+          ],
+          exp: "(1) Đầu việc phê duyệt thông điệp không có người chốt cuối cùng là thiếu vai trò <strong>A (Accountable)</strong>; (3) Nam đẩy ngược vấn đề lên cho anh Hùng làm thay gọi là <strong>Ủy quyền ngược</strong>."
+        },
+        {
+          num: 22,
+          prompt: "Xác định vai trò RACI chuẩn cho nhân sự phụ trách chính ở các đầu việc sau.",
+          fields: [
+            { id: "e2_r1", label: "a) Đầu việc 1 (Phê duyệt thông điệp) — Vai trò của Hùng", type: "select", options: ["", "R", "A", "C", "I"], ans: "A", pts: 0.35 },
+            { id: "e2_r2", label: "b) Đầu việc 2 (Thiết kế key visual) — Vai trò của Minh", type: "select", options: ["", "R", "A", "C", "I"], ans: "R", pts: 0.35 },
+            { id: "e2_r3", label: "c) Đầu việc 3 (Điều phối nhà cung cấp) — Vai trò của Nam", type: "select", options: ["", "R", "A", "C", "I"], ans: "R", pts: 0.35 }
+          ],
+          exp: "Trong ma trận RACI chuẩn: Trưởng phòng Hùng giữ <strong>A</strong> (chốt cuối cùng); Minh trực tiếp thiết kế giữ <strong>R</strong>; Nam trực tiếp điều phối nhà cung cấp giữ <strong>R</strong>."
+        },
+        {
+          num: 23,
+          prompt: "Đề xuất cách xử lý phù hợp của anh Hùng trước tin nhắn nhờ làm thay của Nam ở biểu hiện (3).",
+          fields: [
+            { id: "e2_act", label: "Cách xử lý đúng của Hùng với Nam ở (3)", type: "select", options: ["", "Nhận làm thay cho nhanh", "Giữ quyền sở hữu vấn đề cho Nam và đặt câu hỏi gợi mở", "Phạt Nam ngay lập tức"], ans: "Giữ quyền sở hữu vấn đề cho Nam và đặt câu hỏi gợi mở", pts: 0.35 }
+          ],
+          exp: "Để xử lý ủy quyền ngược, Hùng cần <strong>giữ quyền sở hữu vấn đề cho Nam và đặt câu hỏi gợi mở</strong> để nhân viên tự phân tích và đề xuất giải pháp."
+        }
+      ]
+    }
+  },
+
+  // ==================== ĐỀ 3 ====================
+  {
+    name: "Đề số 3",
+    mc: [
+      { q: "Trong đợt tái cơ cấu bộ phận kinh doanh, trưởng bộ phận A tập trung rà soát quy trình xử lý đơn hàng, phân bổ lại chỉ tiêu doanh số và thiết lập lịch báo cáo tuần; trong khi trưởng bộ phận B tổ chức đối thoại với từng nhóm để chia sẻ tầm nhìn chuyển đổi số và khơi dậy tinh thần chủ động thích nghi. Nhận định nào đúng?", opts: ["A. A thể hiện vai trò lãnh đạo, B thể hiện vai trò quản lý.", "B. B dựa vào quyền hạn chính thức nên thể hiện vai trò quản lý.", "C. Cả hai cùng thể hiện vai trò quản lý vì đều tham gia tái cơ cấu.", "D. A thể hiện vai trò quản lý, B thể hiện vai trò lãnh đạo; tổ chức cần cả hai.", "E. Không có đáp án đúng"], ans: 3, exp: "A vận hành quy trình/chỉ tiêu (Quản lý), B dẫn dắt tầm nhìn/thích nghi (Lãnh đạo)." },
+      { q: "Giám đốc dự án thực hiện bốn công việc trong tuần đầu khởi động. Công việc nào thuộc chức năng tổ chức?", opts: ["A. Đặt mục tiêu hoàn thành dự án trong 3 tháng với ngân sách 500 triệu đồng", "B. Chia nhóm dự án thành 3 tiểu ban chuyên môn và xác định rõ tuyến báo cáo của từng tiểu ban", "C. Truyền cảm hứng để các thành viên cam kết vượt qua giai đoạn cao điểm", "D. Đối chiếu tiến độ thực tế với bảng kế hoạch ban đầu để phát hiện chậm trễ", "E. Không có đáp án đúng"], ans: 1, exp: "Phân chia cơ cấu, nguồn lực và tuyến báo cáo thuộc chức năng Tổ chức." },
+      { q: "Một lỗ hổng bảo mật nghiêm trọng vừa xuất hiện trên cổng thanh toán, yêu cầu xử lý trong vòng 12 giờ. Trưởng phòng IT có chuyên môn sâu nhất về hệ thống này; nếu tự quyết, nhân viên kỹ thuật vẫn sẵn sàng thực thi ngay. Theo mô hình Vroom–Yetton (định hướng thời gian), phong cách phù hợp nhất là:", opts: ["A. Quyết định", "B. Tham vấn nhóm", "C. Tham vấn cá nhân", "D. Tạo điều kiện", "E. Không có đáp án đúng"], ans: 0, vroom: true, exp: "Tra bảng Định hướng thời gian (Nhánh 2): Khẩn cấp + Trưởng phòng đủ chuyên môn + Cấp dưới sẵn sàng chấp nhận → Quyết định." },
+      { q: "Phòng Nhân sự muốn xây dựng khung đánh giá năng lực mới áp dụng cho năm tới (không gấp về thời gian). Quyết định quan trọng và cần nhân viên đồng thuận; nếu trưởng phòng tự áp đặt thì nhân viên khó chấp nhận. Nhóm nhân sự ủng hộ mục tiêu chung nhưng chưa có nhiều kinh nghiệm thiết kế khung năng lực, và trưởng phòng muốn nhân dịp này phát triển năng lực cho nhóm. Theo mô hình Vroom–Yetton (định hướng phát triển), phong cách phù hợp nhất là:", opts: ["A. Quyết định", "B. Tham vấn nhóm", "C. Tạo điều kiện", "D. Ủy quyền", "E. Không có đáp án đúng"], ans: 2, vroom: true, exp: "Tra bảng Định hướng phát triển (Nhánh B): Cần đồng thuận nhưng nhóm chưa có chuyên môn thiết kế khung năng lực → Tạo điều kiện." },
+      { q: "Giám đốc ủy quyền cho trưởng nhóm Huy lựa chọn đơn vị cung cấp dịch vụ tổ chức hội nghị khách hàng với ngân sách 300 triệu đồng. Đơn vị Huy chọn vi phạm tiến độ và để xảy ra sự cố âm thanh nghiêm trọng. Hội đồng quản trị yêu cầu giải trình. Nhận định nào đúng?", opts: ["A. Huy chịu toàn bộ trách nhiệm giải trình cuối cùng trước Hội đồng quản trị.", "B. Trách nhiệm giải trình chuyển hoàn toàn sang đơn vị tổ chức sự kiện.", "C. Giám đốc vẫn chịu trách nhiệm giải trình cuối cùng trước Hội đồng quản trị; Huy chịu trách nhiệm với giám đốc.", "D. Vì đã ủy quyền nên trách nhiệm được chia đều và không ai chịu trách nhiệm cuối cùng.", "E. Không có đáp án đúng"], ans: 2, exp: "Trách nhiệm giải trình cuối cùng luôn thuộc về người ủy quyền." },
+      { q: "Chị Ngân là chuyên viên truyền thông có 6 năm kinh nghiệm, năng lực vững vàng và luôn tự tin, nhiệt huyết với các chiến dịch lớn. Quản lý mới lại kiểm soát từng dòng lệnh và yêu cầu xin phép trước mọi thao tác nhỏ. Theo Hersey & Blanchard, phong cách phù hợp với chị Ngân là:", opts: ["A. S1 – Chỉ đạo", "B. S2 – Huấn luyện", "C. S3 – Hỗ trợ", "D. S4 – Ủy quyền", "E. Không có đáp án đúng"], ans: 3, exp: "Năng lực cao + nhiệt huyết cao (R4) → S4 Ủy quyền." },
+      { q: "Anh Quân tự tin vào khả năng lập kế hoạch sản xuất, được tự quyết định lịch điều phối ca, thấy rõ công việc của mình giúp giảm đáng kể tỷ lệ hàng lỗi và tin rằng cấp trên đánh giá công bằng. Tuy nhiên, anh cảm thấy công việc hiện tại không gắn với giá trị hay mục tiêu nghề nghiệp mà anh coi trọng. Chiều trao quyền nào đang thiếu?", opts: ["A. Năng lực", "B. Tự quyết", "C. Ý nghĩa", "D. Tin cậy", "E. Không có đáp án đúng"], ans: 2, exp: "Thiếu sự gắn kết với giá trị cá nhân → chiều Ý nghĩa." },
+      { q: "Khi nhân viên gặp khó khăn trong việc thương lượng với đối tác, họ liền nhắn tin: 'Sếp ơi ca này khó quá, sếp trực tiếp trao đổi giúp em nhé' và trưởng phòng lập tức nhận làm thay. Tình trạng này lặp lại nhiều lần khiến trưởng phòng quá tải. Đây là biểu hiện của:", opts: ["A. Ủy quyền ngược", "B. Ủy quyền đúng tuyến", "C. Trao quyền quá muộn", "D. Phân quyền tuyệt đối", "E. Không có đáp án đúng"], ans: 0, exp: "Nhân viên đẩy việc ngược lên cho quản lý là Ủy quyền ngược." },
+      { q: "Một kỹ sư mới chuyển vào làm việc tại chi nhánh phía Nam có mức lương cạnh tranh và hợp đồng dài hạn, nhưng sau 4 tháng anh vẫn không có bạn thân ở công ty, ít được mời tham gia các hoạt động nhóm và cảm thấy lạc lõng. Theo tháp nhu cầu Maslow, nhu cầu nào chưa được đáp ứng?", opts: ["A. Sinh lý", "B. An toàn", "C. Xã hội", "D. Được tôn trọng", "E. Không có đáp án đúng"], ans: 2, exp: "Thiếu sự gắn kết, bạn bè, hòa nhập → Nhu cầu xã hội." },
+      { q: "Ban giám đốc muốn thúc đẩy động lực nội tại để nhân viên làm việc sáng tạo hơn và xem xét bốn phương án: (A) nâng cấp khu vực pantry; (B) điều chỉnh quy định giờ nghỉ trưa; (C) trao quyền chủ trì dự án mới kèm cơ hội thăng tiến; (D) tăng trợ cấp đi lại. Theo Herzberg, phương án nào thuộc nhóm yếu tố động lực?", opts: ["A. Phương án A", "B. Phương án B", "C. Phương án C", "D. Phương án D", "E. Không có đáp án đúng"], ans: 2, exp: "Trách nhiệm chủ trì và cơ hội thăng tiến là yếu tố động lực." },
+      { q: "Trong đội ngũ phát triển kinh doanh, anh Đức luôn thích đặt mục tiêu vượt chuẩn, muốn nhận phản hồi định lượng sau mỗi tuần và không thích làm những nhiệm vụ quá dễ hoặc phụ thuộc vào người chậm tiến độ. Theo McClelland, cách phân công nào phù hợp nhất với anh Đức?", opts: ["A. Giao chỉ tiêu cá nhân thách thức, đo lường rõ ràng và phản hồi kết quả định kỳ", "B. Bố trí phụ trách công tác gắn kết nội bộ và tổ chức sự kiện phong trào", "C. Xếp vào nhóm đông người với các nhiệm vụ mang tính lặp lại ổn định", "D. Giao điều phối hành chính chung cho toàn bộ văn phòng", "E. Không có đáp án đúng"], ans: 0, exp: "Nhu cầu thành tựu cao (nAch) cần mục tiêu vừa sức, đo lường được và phản hồi nhanh." },
+      { q: "Công ty áp dụng cơ chế chia đều quỹ thưởng cuối năm cho tất cả nhân viên mà không căn cứ vào kết quả KPI cá nhân. Một nhân viên xuất sắc tin mình đủ khả năng vượt 150% chỉ tiêu và rất cần tiền thưởng, nhưng anh quyết định chỉ làm ở mức trung bình. Theo thuyết kỳ vọng của Vroom, yếu tố nào gần bằng 0 đối với nhân viên này?", opts: ["A. E – Kỳ vọng", "B. I – Công cụ", "C. V – Giá trị", "D. Cả E và V", "E. Không có đáp án đúng"], ans: 1, exp: "Kết quả cao không dẫn đến phần thưởng tương xứng → I (Công cụ) ≈ 0." },
+      { q: "Lan và Mai có cùng chức danh và nhận mức thưởng dự án bằng nhau, dù Lan đảm nhận khối lượng công việc gấp rưỡi Mai và biết rõ điều đó. Theo thuyết công bằng của Adams, Lan nhiều khả năng sẽ phản ứng như thế nào?", opts: ["A. Giảm nỗ lực làm việc vì cảm thấy bất công", "B. Tăng nỗ lực thêm nữa để chứng minh năng lực vượt trội", "C. Đề nghị công ty giữ nguyên thưởng của mình và tăng thưởng cho Mai", "D. Tự hợp lý hóa rằng mình xứng đáng nhận mức thưởng cao hơn Mai", "E. Không có đáp án đúng"], ans: 0, exp: "Cảm giác bất công khi chịu thiệt dẫn tới giảm đầu vào (nỗ lực)." },
+      { q: "Anh Hoàng luôn tin rằng một nhà lãnh đạo tốt phải biết lắng nghe và không ngắt lời cấp dưới, nhưng trong các cuộc họp gấp anh lại thường xuyên cắt ngang ý kiến nhân viên. Nhận ra sự mâu thuẫn này và cảm thấy khó chịu, anh tự nhủ: 'Trong bối cảnh áp lực tiến độ cao, ngắt lời để chốt nhanh mới là hiệu quả.' Theo Festinger, anh Hoàng đã giảm bất hòa nhận thức bằng cách nào?", opts: ["A. Thay đổi hành vi cho phù hợp với nhận thức", "B. Điều chỉnh nhận thức để biện minh cho hành vi", "C. Phủ nhận hoàn toàn việc mình từng ngắt lời", "D. Loại bỏ yếu tố kiểm soát trong cuộc họp", "E. Không có đáp án đúng"], ans: 1, exp: "Thay đổi/bổ sung nhận thức để hợp lý hóa hành vi." },
+      { q: "Chị Vy, chuyên viên kiểm soát chất lượng, duy trì tỷ lệ hồ sơ đạt chuẩn 100% trong 3 tháng liên tiếp. Quản lý quyết định miễn cho chị quy định phải nộp báo cáo kiểm tra chéo hằng ngày – một thủ tục mà nhân viên trong phòng đều thấy mất thời gian. Theo thuyết củng cố, quản lý đang áp dụng hình thức nào?", opts: ["A. Tăng cường tích cực", "B. Giảm tiêu cực", "C. Hình phạt", "D. Dập tắt", "E. Không có đáp án đúng"], ans: 1, exp: "Loại bỏ yêu cầu gây phiền toái để củng cố hành vi tốt là Giảm tiêu cực." },
+      { q: "Trong cuộc họp rà soát chiến dịch truyền thông, trưởng nhóm đặt chuẩn mực chất lượng rất cao; đồng thời các thành viên sẵn sàng phản biện ý tưởng của nhau, thẳng thắn nhận lỗi khi số liệu sai và cùng tìm cách khắc phục. Xét theo tâm lý an toàn và chuẩn mực trách nhiệm, nhóm đang ở vùng nào?", opts: ["A. Vùng học hỏi", "B. Vùng lo âu", "C. Vùng thoải mái", "D. Vùng thờ ơ", "E. Không có đáp án đúng"], ans: 0, exp: "An toàn tâm lý cao + Trách nhiệm cao = Vùng học hỏi." },
+      { q: "Trong buổi hướng dẫn quy trình chốt đơn mới, trưởng nhóm thao tác mẫu rất kỹ nhưng một số nhân viên mới không tập trung ghi chép mà lướt điện thoại, nên sau đó không thể thực hiện lại đúng các bước. Theo Bandura, quá trình học tập xã hội bị gián đoạn ở bước nào?", opts: ["A. Chú ý", "B. Ghi nhớ", "C. Tái hiện", "D. Củng cố", "E. Không có đáp án đúng"], ans: 0, exp: "Không quan sát tập trung làm gián đoạn ngay bước Chú ý." },
+      { q: "Sau giai đoạn tranh luận gay gắt về cách phân chia công việc, nhóm dự án đã thống nhất được nội quy họp, phân vai rõ ràng và các thành viên phối hợp ăn ý, thân thiện hơn. Theo mô hình Tuckman, trưởng nhóm nên làm gì ở giai đoạn này?", opts: ["A. Làm rõ mục tiêu ban đầu và giới thiệu các thành viên với nhau", "B. Hòa giải xung đột gay gắt và thiết lập quy tắc cơ bản", "C. Củng cố cam kết, phản hồi tích cực và khuyến khích phản biện để tránh tư duy bầy đàn", "D. Tổng kết bài học kinh nghiệm và chuẩn bị giải tán nhóm", "E. Không có đáp án đúng"], ans: 2, exp: "Giai đoạn Định chuẩn (Norming): duy trì gắn kết nhưng tránh tư duy bầy đàn." },
+      { q: "Một quản lý tiếp thị chuẩn bị tung sản phẩm mới mà không có dữ liệu xác suất thị trường, chỉ ước tính được lợi nhuận ứng với 3 kịch bản phản ứng của đối thủ. Tình huống này thuộc điều kiện ra quyết định nào?", opts: ["A. Điều kiện chắc chắn", "B. Điều kiện rủi ro", "C. Điều kiện bất định", "D. Điều kiện lập trình sẵn", "E. Không có đáp án đúng"], ans: 2, exp: "Không biết xác suất các kịch bản xảy ra = Điều kiện bất định." },
+      { q: "Hai trưởng nhóm bất đồng về việc phân bổ ngân sách giữa kênh quảng cáo trực tuyến và sự kiện trực tiếp; sau khi cùng phân tích số liệu và thiết kế gói chiến dịch kết hợp đáp ứng mục tiêu của cả hai bên, họ đi đến thống nhất. Theo Thomas–Kilmann, đây là phong cách nào?", opts: ["A. Né tránh", "B. Ép buộc", "C. Nhượng bộ", "D. Hợp tác", "E. Không có đáp án đúng"], ans: 3, exp: "Cùng phân tích tìm giải pháp đáp ứng trọn vẹn mục tiêu cả hai bên là Hợp tác." }
+    ],
+    essay: {
+      scenario: `
+        <p><strong>Tình huống (Ra quyết định điều kiện bất định):</strong> Công ty Việt An mở rộng sang thị trường mới (không có dữ liệu xác suất). Lợi nhuận (tỷ đồng) của 4 phương án ứng với 3 mức nhu cầu:</p>
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Phương án</th><th>Nhu cầu Cao (N1)</th><th>Nhu cầu TB (N2)</th><th>Nhu cầu Thấp (N3)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>S1 — Qua đại lý</strong></td><td>14</td><td>16</td><td>12</td></tr>
+            <tr><td><strong>S2 — Liên doanh</strong></td><td>10</td><td>18</td><td>20</td></tr>
+            <tr><td><strong>S3 — Xuất khẩu trực tiếp</strong></td><td>26</td><td>22</td><td>16</td></tr>
+            <tr><td><strong>S4 — Văn phòng đại diện</strong></td><td>20</td><td>15</td><td>30</td></tr>
+          </tbody>
+        </table></div>
+      `,
+      questions: [
+        {
+          num: 21,
+          prompt: "Áp dụng tiêu chuẩn Lạc quan (Maximax) để chọn phương án và nêu giá trị lợi nhuận tối đa tương ứng.",
+          fields: [
+            { id: "e3_maximax", label: "a) Phương án theo tiêu chuẩn Lạc quan (Maximax)", type: "select", options: ["", "S1", "S2", "S3", "S4"], ans: "S4", pts: 0.35 },
+            { id: "e3_maximax_v", label: "b) Giá trị lợi nhuận tối đa tương ứng (tỷ đồng)", type: "number", ans: "30", pts: 0.3 }
+          ],
+          exp: "Max từng hàng: S1=16, S2=20, S3=26, S4=30 → Theo tiêu chuẩn Maximax, chọn <strong>S4</strong> với lợi nhuận tối đa <strong>30</strong> tỷ đồng."
+        },
+        {
+          num: 22,
+          prompt: "Áp dụng tiêu chuẩn Bi quan (Maximin) để chọn phương án và nêu mức lợi nhuận tối thiểu được đảm bảo.",
+          fields: [
+            { id: "e3_maximin", label: "a) Phương án theo tiêu chuẩn Bi quan (Maximin)", type: "select", options: ["", "S1", "S2", "S3", "S4"], ans: "S3", pts: 0.35 },
+            { id: "e3_maximin_v", label: "b) Mức lợi nhuận tối thiểu được đảm bảo (tỷ đồng)", type: "number", ans: "16", pts: 0.3 }
+          ],
+          exp: "Min từng hàng: S1=12, S2=10, S3=16, S4=15 → Theo tiêu chuẩn Maximin, chọn <strong>S3</strong> với mức lợi nhuận tối thiểu được đảm bảo là <strong>16</strong> tỷ đồng."
+        },
+        {
+          num: 23,
+          prompt: "Áp dụng tiêu chuẩn Giảm hối tiếc tối đa (Minimax Regret) để chọn phương án và nêu mức hối tiếc tối đa của phương án đó.",
+          fields: [
+            { id: "e3_regret", label: "a) Phương án theo Giảm hối tiếc (Minimax Regret)", type: "select", options: ["", "S1", "S2", "S3", "S4"], ans: "S4", pts: 0.35 },
+            { id: "e3_regret_v", label: "b) Mức hối tiếc tối đa của phương án đó (tỷ đồng)", type: "number", ans: "7", pts: 0.35 }
+          ],
+          exp: "Max theo từng cột: N1=26, N2=22, N3=30. Mức hối tiếc tối đa từng hàng: S1=18, S2=16, S3=14, S4=7 → Chọn <strong>S4</strong> vì có mức hối tiếc tối đa thấp nhất là <strong>7</strong> tỷ đồng."
+        }
+      ]
+    }
+  },
+
+  // ==================== ĐỀ 4 ====================
+  {
+    name: "Đề số 4",
+    mc: [
+      { q: "Khi hai phòng ban chuyên môn sáp nhập, phó phòng M soạn thảo quy trình phối hợp mới, sắp xếp lại chỗ ngồi và phân bổ tài khoản hệ thống; trong khi trưởng phòng N gặp gỡ từng nhóm nhân sự để giải thích ý nghĩa của việc sáp nhập và khơi dậy sự đồng thuận. Nhận định nào đúng?", opts: ["A. M thể hiện vai trò lãnh đạo, N thể hiện vai trò quản lý.", "B. N dựa vào quyền hạn chính thức nên thể hiện vai trò quản lý.", "C. M thể hiện vai trò quản lý, N thể hiện vai trò lãnh đạo; tổ chức cần cả hai.", "D. Cả hai chỉ đang thực hiện chức năng kiểm soát hành chính.", "E. Không có đáp án đúng"], ans: 2, exp: "M tổ chức quy trình/hạ tầng (Quản lý), N định hướng ý nghĩa và tạo đồng thuận (Lãnh đạo)." },
+      { q: "Hoạt động nào sau đây của trưởng chi nhánh thể hiện chức năng kiểm soát?", opts: ["A. Xây dựng chiến lược tăng trưởng khách hàng doanh nghiệp trong 6 tháng cuối năm", "B. Phân chia đội ngũ tư vấn thành các nhóm phụ trách theo từng ngành hàng", "C. Khích lệ tinh thần nhân viên khi doanh số tháng đầu chưa đạt kỳ vọng", "D. Rà soát báo cáo tuần để đối chiếu tỷ lệ chuyển đổi thực tế với chuẩn mực kế hoạch", "E. Không có đáp án đúng"], ans: 3, exp: "Đối chiếu kết quả thực tế với chuẩn mực kế hoạch là Kiểm soát." },
+      { q: "Đối thủ lớn vừa tung chương trình giảm giá sốc, phòng Kinh doanh cần đưa ra gói phản hồi trong vòng 48 giờ. Trưởng phòng không nắm sát phản ứng khách hàng tại điểm bán bằng đội ngũ sales; nếu trưởng phòng tự quyết một mình thì nhân viên dễ thiếu cam kết thực thi. Đội sales ủng hộ mục tiêu chung, có chuyên môn thị trường tốt nhưng thường tranh luận gay gắt khi họp chung. Theo mô hình Vroom–Yetton (định hướng thời gian), phong cách phù hợp nhất là:", opts: ["A. Quyết định", "B. Tham vấn cá nhân", "C. Tham vấn nhóm", "D. Tạo điều kiện", "E. Không có đáp án đúng"], ans: 1, vroom: true, exp: "Tra bảng Định hướng thời gian (Nhánh 3 mở rộng): Gấp (48h) + Cần thông tin & cam kết từ sales + Họp chung dễ tranh luận gay gắt → Tham vấn cá nhân." },
+      { q: "Trưởng phòng Thiết kế muốn chuyển đổi quy trình làm việc sang mô hình mới, thời gian không gấp. Nếu tự quyết, nhóm thiết kế khó đồng thuận; các thành viên ủng hộ đổi mới và có chuyên môn tốt, nhưng chưa quen phối hợp tự quản theo nhóm. Trưởng phòng muốn dùng cơ hội này để nâng cao năng lực phối hợp của cả nhóm. Theo mô hình Vroom–Yetton (định hướng phát triển), phong cách phù hợp nhất là:", opts: ["A. Quyết định", "B. Tham vấn nhóm", "C. Tạo điều kiện", "D. Ủy quyền", "E. Không có đáp án đúng"], ans: 2, vroom: true, exp: "Tra bảng Định hướng phát triển (Nhánh C): Nhóm có chuyên môn nhưng năng lực phối hợp nhóm chưa tốt → Tạo điều kiện." },
+      { q: "Trưởng ban dự án giao cho thành viên Minh quyền phê duyệt gói in ấn ấn phẩm truyền thông trong hạn mức 100 triệu đồng. Do không kiểm tra bản in mẫu, toàn bộ ấn phẩm bị sai thông tin ngày tổ chức. Ban Giám đốc yêu cầu làm rõ trách nhiệm. Nhận định nào đúng?", opts: ["A. Minh chịu trách nhiệm giải trình cuối cùng trước Ban Giám đốc.", "B. Nhà in chịu toàn bộ trách nhiệm giải trình thay cho ban dự án.", "C. Trưởng ban dự án vẫn chịu trách nhiệm giải trình cuối cùng; Minh chịu trách nhiệm với trưởng ban.", "D. Không ai chịu trách nhiệm vì đây là sai sót kỹ thuật.", "E. Không có đáp án đúng"], ans: 2, exp: "Trưởng ban vẫn chịu trách nhiệm cuối cùng trước Ban Giám đốc." },
+      { q: "Anh Dũng là kỹ sư phần mềm có chuyên môn cao, nhưng khi được chuyển sang mảng phát triển sản phẩm mới anh tỏ ra thiếu tự tin và ngần ngại đưa ra quyết định dù kỹ năng hoàn toàn đáp ứng. Theo Hersey & Blanchard, phong cách lãnh đạo phù hợp nhất với anh Dũng là:", opts: ["A. S1 – Chỉ đạo", "B. S2 – Huấn luyện", "C. S3 – Hỗ trợ", "D. S4 – Ủy quyền", "E. Không có đáp án đúng"], ans: 2, exp: "Có năng lực nhưng thiếu tự tin/động lực (R3) → S3 Hỗ trợ." },
+      { q: "Chị Thảo được tự chọn cách triển khai chiến dịch khảo sát khách hàng, tự tin vào chuyên môn phân tích của mình, thấy kết quả khảo sát có tác động rõ rệt tới sản phẩm mới và tin tưởng sự công bằng của quản lý. Tuy nhiên, chị thấy công việc này khô khan và không gắn với giá trị cá nhân nào của mình. Chiều trao quyền nào đang thiếu?", opts: ["A. Năng lực", "B. Tự quyết", "C. Ý nghĩa", "D. Ảnh hưởng", "E. Không có đáp án đúng"], ans: 2, exp: "Thiếu sự gắn kết với giá trị cá nhân → Ý nghĩa." },
+      { q: "Giám đốc điều hành thường xuyên giao việc trực tiếp cho chuyên viên phòng Mua hàng mà không thông qua trưởng phòng Mua hàng, khiến trưởng phòng không kiểm soát được khối lượng việc và nhân viên bị chồng chéo nhiệm vụ. Giám đốc đang vi phạm nguyên tắc ủy quyền nào?", opts: ["A. Bắt đầu từ kết quả mong muốn", "B. Ủy quyền đúng tuyến, không bỏ qua cấp bậc", "C. Tránh ủy quyền ngược", "D. Làm rõ hệ quả công việc", "E. Không có đáp án đúng"], ans: 1, exp: "Giao việc bỏ qua trưởng phòng là vi phạm nguyên tắc ủy quyền đúng tuyến." },
+      { q: "Một nhân viên đã có thu nhập ổn định, môi trường làm việc an toàn và quan hệ hòa đồng với đồng nghiệp, nhưng luôn khao khát được giao những dự án khó để phát huy tối đa tiềm năng sáng tạo của bản thân. Theo Maslow, nhu cầu nào đang nổi trội ở nhân viên này?", opts: ["A. An toàn", "B. Xã hội", "C. Được tôn trọng", "D. Tự thể hiện", "E. Không có đáp án đúng"], ans: 3, exp: "Phát huy tối đa tiềm năng sáng tạo là tầng cao nhất: Tự thể hiện (Self-actualization)." },
+      { q: "Theo thuyết hai yếu tố của Herzberg, nhóm yếu tố nào sau đây đóng vai trò là 'nền móng' giúp ngăn ngừa sự bất mãn nhưng không tự tạo ra động lực bứt phá lâu dài?", opts: ["A. Thành tựu và sự công nhận", "B. Bản thân công việc thú vị và trách nhiệm", "C. Lương cơ bản, điều kiện làm việc và chính sách công ty", "D. Cơ hội thăng tiến và phát triển nghề nghiệp", "E. Không có đáp án đúng"], ans: 2, exp: "Lương cơ bản, điều kiện làm việc, chính sách là yếu tố duy trì." },
+      { q: "Chị Linh luôn thích làm việc cùng đồng nghiệp, ưu tiên duy trì bầu không khí hài hòa, ngại phải phê bình trực tiếp người khác và cảm thấy hứng thú nhất khi tham gia các hoạt động gắn kết nhóm. Theo McClelland, nhu cầu chi phối mạnh ở chị Linh là:", opts: ["A. Nhu cầu thành tựu (nAch)", "B. Nhu cầu quyền lực (nPow)", "C. Nhu cầu gắn kết (nAff)", "D. Nhu cầu tự chủ", "E. Không có đáp án đúng"], ans: 2, exp: "Ưu tiên quan hệ hài hòa, gắn kết tập thể là Nhu cầu gắn kết (nAff)." },
+      { q: "Công ty treo thưởng chuyến du lịch nước ngoài cho nhân viên đạt doanh số kỷ lục quý IV. Một nhân viên giỏi tin chắc mình đạt được chỉ tiêu và biết công ty luôn giữ cam kết trả thưởng, nhưng anh không hào hứng vì đang chăm con nhỏ nên không thể đi du lịch xa. Theo thuyết kỳ vọng của Vroom, nhân tố nào bằng 0 với nhân viên này?", opts: ["A. E – Kỳ vọng", "B. I – Công cụ", "C. V – Giá trị", "D. Cả E và I", "E. Không có đáp án đúng"], ans: 2, exp: "Phần thưởng không có giá trị/sức hấp dẫn với cá nhân → V (Valence) = 0." },
+      { q: "Hai chuyên viên cùng phòng có trình độ và khối lượng công việc tương đương nhau, nhưng một người nhận được mức thưởng cao hơn hẳn. Người nhận mức thưởng thấp hơn cảm thấy bất công và giảm bớt thời gian chủ động hỗ trợ đồng nghiệp. Theo Adams, hành vi này là:", opts: ["A. Thay đổi đầu vào để lập lại sự cân bằng", "B. Tăng đầu ra để vượt qua người đối chiếu", "C. Tự hợp lý hóa rằng mình làm ít hơn", "D. Chuyển sang trạng thái được lợi", "E. Không có đáp án đúng"], ans: 0, exp: "Giảm thời gian hỗ trợ/nỗ lực là điều chỉnh đầu vào (Inputs)." },
+      { q: "Một trưởng nhóm luôn cho rằng làm việc khuya kém hiệu quả và hại sức khỏe, nhưng anh vẫn thường xuyên thức đến 2 giờ sáng để sửa tài liệu. Cảm thấy căng thẳng vì mâu thuẫn này, anh quyết định tắt máy tính trước 22 giờ và sắp xếp lại lịch làm việc ban ngày. Theo Festinger, đây là cách giảm bất hòa nhận thức nào?", opts: ["A. Thay đổi nhận thức để biện minh cho hành vi", "B. Thêm nhận thức mới để thu hẹp khoảng cách", "C. Thay đổi hành vi cho phù hợp với nhận thức", "D. Phủ nhận sự tồn tại của mâu thuẫn", "E. Không có đáp án đúng"], ans: 2, exp: "Ngừng thức khuya để khớp với niềm tin ban đầu là Thay đổi hành vi." },
+      { q: "Khi nhân viên thường xuyên đi họp trễ, trưởng nhóm áp dụng quy định trừ điểm đánh giá chuyên cần hằng tháng để giảm hành vi này. Theo thuyết củng cố, đây là hình thức nào?", opts: ["A. Tăng cường tích cực", "B. Giảm tiêu cực", "C. Hình phạt", "D. Dập tắt", "E. Không có đáp án đúng"], ans: 2, exp: "Áp đặt hậu quả bất lợi (trừ điểm) để làm giảm hành vi xấu là Hình phạt (Punishment)." },
+      { q: "Một nhóm làm việc có bầu không khí rất vui vẻ, mọi người luôn khen ngợi nhau và tránh tranh luận, nhưng chuẩn mực công việc thấp nên kết quả chỉ dừng ở mức trung bình. Theo ma trận tâm lý an toàn và chuẩn mực trách nhiệm, nhóm đang ở vùng nào?", opts: ["A. Vùng học hỏi", "B. Vùng lo âu", "C. Vùng thoải mái", "D. Vùng thờ ơ", "E. Không có đáp án đúng"], ans: 2, exp: "Tâm lý an toàn cao + Chuẩn mực trách nhiệm thấp = Vùng thoải mái (Comfort Zone)." },
+      { q: "Sau khi quan sát trưởng nhóm trình bày mẫu cách xử lý khiếu nại khách hàng, nhân viên thực hành lại trong tình huống giả định và được trưởng nhóm khen ngợi, góp ý kịp thời nên áp dụng rất tốt vào thực tế. Theo Bandura, yếu tố nào giúp hành vi được củng cố vững chắc?", opts: ["A. Chú ý", "B. Ghi nhớ", "C. Tái hiện", "D. Củng cố", "E. Không có đáp án đúng"], ans: 3, exp: "Khen ngợi và phản hồi tích cực thuộc bước Củng cố." },
+      { q: "Nhóm dự án vừa tiếp nhận thêm hai thành viên mới vào tuần thứ 5 khi đang triển khai kế hoạch, khiến nhịp độ phối hợp chững lại và mọi người bắt đầu dè dặt thăm dò vai trò của nhau. Theo mô hình Tuckman, hiện tượng nào đang xảy ra?", opts: ["A. Nhóm tiến thẳng lên giai đoạn Hiệu suất cao", "B. Nhóm có thể quay trở lại giai đoạn Hình thành do có sự thay đổi về nhân sự", "C. Nhóm kết thúc chu kỳ và không cần định hướng lại", "D. Nhóm đang ở trạng thái tư duy bầy đàn ổn định", "E. Không có đáp án đúng"], ans: 1, exp: "Thay đổi thành viên mới có thể khiến nhóm quay lại giai đoạn Hình thành (Forming)." },
+      { q: "Một nhà quản lý tiếp thị tiếp tục rót thêm ngân sách vào chiến dịch quảng cáo đang thua lỗ kéo dài chỉ vì 'đã lỡ chi 400 triệu đồng cho giai đoạn đầu rồi, dừng lại thì phí'. Người này đang mắc thiên kiến nào?", opts: ["A. Hiệu ứng mỏ neo (Anchoring Effect)", "B. Lỗi chi phí chìm (Sunk Costs Error)", "C. Thiên kiến sẵn có (Availability Bias)", "D. Thiên kiến nhìn lại (Hindsight Bias)", "E. Không có đáp án đúng"], ans: 1, exp: "Cố theo đuổi quyết định sai lầm vì tiếc chi phí đã bỏ ra là Lỗi chi phí chìm." },
+      { q: "Hai thành viên tranh luận về cách thiết kế biểu mẫu khảo sát. Vì thời gian gấp và cả hai phương án đều có ưu điểm riêng, hai người đồng ý mỗi bên nhượng bộ một phần tiêu chí để ghép thành mẫu chung kịp gửi trong chiều nay. Theo Thomas–Kilmann, đây là phong cách nào?", opts: ["A. Hợp tác", "B. Thỏa hiệp", "C. Ép buộc", "D. Né tránh", "E. Không có đáp án đúng"], ans: 1, exp: "Mỗi bên nhượng bộ một phần để chốt nhanh giải pháp chấp nhận được là Thỏa hiệp." }
+    ],
+    essay: {
+      scenario: `
+        <p><strong>Tình huống (Mô hình đa tiêu chí có trọng số):</strong> Ban tổ chức chọn nhà cung cấp hệ thống check-in theo 4 tiêu chí có trọng số (thang điểm 1–10):</p>
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Tiêu chí đánh giá</th><th>Trọng số</th><th>Alpha</th><th>Beta</th><th>Gamma</th></tr></thead>
+          <tbody>
+            <tr><td>Chi phí gói dịch vụ</td><td>10</td><td>9</td><td>6</td><td>8</td></tr>
+            <tr><td>Tốc độ xử lý &amp; ổn định</td><td>8</td><td>6</td><td>10</td><td>8</td></tr>
+            <tr><td>Bảo mật dữ liệu</td><td>7</td><td>7</td><td>9</td><td>8</td></tr>
+            <tr><td>Hỗ trợ kỹ thuật trực tiếp</td><td>5</td><td>8</td><td>7</td><td>9</td></tr>
+          </tbody>
+        </table></div>
+      `,
+      questions: [
+        {
+          num: 21,
+          prompt: "Xác định bước đang thực hiện trong quy trình ra quyết định 8 bước và điều kiện ra quyết định của bài toán.",
+          fields: [
+            { id: "e4_step", label: "a) Đang ở bước mấy trong quy trình 8 bước? (1-8)", type: "number", ans: "5", pts: 0.3 },
+            { id: "e4_cond", label: "b) Điều kiện ra quyết định", type: "select", options: ["", "Chắc chắn", "Rủi ro", "Bất định"], ans: "Chắc chắn", pts: 0.3 }
+          ],
+          exp: "Việc chấm điểm và nhân trọng số cho từng nhà cung cấp thuộc <strong>Bước 5</strong> (Phân tích các phương án) trong điều kiện <strong>Chắc chắn</strong>."
+        },
+        {
+          num: 22,
+          prompt: "Tính tổng điểm có trọng số của từng nhà cung cấp Alpha, Beta và Gamma.",
+          fields: [
+            { id: "e4_alpha", label: "a) Tổng điểm có trọng số của Alpha", type: "number", ans: "227", pts: 0.35 },
+            { id: "e4_beta", label: "b) Tổng điểm có trọng số của Beta", type: "number", ans: "238", pts: 0.35 },
+            { id: "e4_gamma", label: "c) Tổng điểm có trọng số của Gamma", type: "number", ans: "245", pts: 0.35 }
+          ],
+          exp: "Alpha = 9×10 + 6×8 + 7×7 + 8×5 = <strong>227</strong>; Beta = 6×10 + 10×8 + 9×7 + 7×5 = <strong>238</strong>; Gamma = 8×10 + 8×8 + 8×7 + 9×5 = <strong>245</strong>."
+        },
+        {
+          num: 23,
+          prompt: "Dựa vào kết quả tính toán, xác định phương án được lựa chọn ở Bước 6.",
+          fields: [
+            { id: "e4_win", label: "Phương án được chọn ở Bước 6", type: "select", options: ["", "Alpha", "Beta", "Gamma"], ans: "Gamma", pts: 0.35 }
+          ],
+          exp: "Ở Bước 6 (Lựa chọn phương án), chọn <strong>Gamma</strong> vì đạt tổng điểm có trọng số cao nhất (245 điểm)."
+        }
+      ]
+    }
+  },
+
+  // ==================== ĐỀ 5: SƠ ĐỒ MẠNG CPM (HỘI THẢO KHỞI NGHIỆP) ====================
+  {
+    name: "Đề số 5 (CPM - Hội thảo)",
+    mc: [],
+    essay: {
+      scenario: `
+        <p><strong>Tình huống (Sơ đồ mạng CPM — Tổ chức Hội thảo Khởi nghiệp, bắt đầu từ Tuần 0):</strong></p>
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Công việc</th><th>Nội dung công việc</th><th>Việc trước</th><th>Thời gian (tuần)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>A</strong></td><td>Xây dựng kế hoạch &amp; xin phê duyệt tổ chức</td><td>—</td><td>1</td></tr>
+            <tr><td><strong>B</strong></td><td>Tìm kiếm &amp; chốt diễn giả khách mời</td><td>A</td><td>3</td></tr>
+            <tr><td><strong>C</strong></td><td>Thiết kế bộ nhận diện &amp; chạy truyền thông</td><td>A</td><td>2</td></tr>
+            <tr><td><strong>D</strong></td><td>Chuẩn bị hội trường &amp; thiết bị kỹ thuật</td><td>A</td><td>2</td></tr>
+            <tr><td><strong>E</strong></td><td>In ấn tài liệu &amp; hoàn thiện kịch bản chương trình</td><td>B, C</td><td>2</td></tr>
+            <tr><td><strong>F</strong></td><td>Tổng duyệt chương trình &amp; kiểm tra vận hành</td><td>D, E</td><td>1</td></tr>
+            <tr><td><strong>G</strong></td><td>Tổ chức hội thảo chính thức</td><td>F</td><td>1</td></tr>
+          </tbody>
+        </table></div>
+      `,
+      questions: [
+        {
+          num: 21,
+          prompt: "Xác định đường găng (Critical Path) và tổng thời gian hoàn thành dự kiến của dự án.",
+          fields: [
+            { id: "e5_cp", label: "a) Đường găng (Critical Path) của dự án", type: "select", options: ["", "A-B-E-F-G", "A-C-E-F-G", "A-D-F-G"], ans: "A-B-E-F-G", pts: 0.3 },
+            { id: "e5_dur", label: "b) Thời gian hoàn thành dự kiến (tuần)", type: "number", ans: "8", pts: 0.2 }
+          ],
+          exp: "3 đường đi: A-B-E-F-G = 8 tuần; A-C-E-F-G = 7 tuần; A-D-F-G = 5 tuần → Đường găng là <strong>A-B-E-F-G</strong> với thời gian <strong>8</strong> tuần."
+        },
+        {
+          num: 22,
+          prompt: "Tính các chỉ số thời gian bắt đầu/kết thúc sớm (ES, EF), muộn (LS, LF) và độ dư (Slack) theo yêu cầu.",
+          fields: [
+            { id: "e5_c_es", label: "a) Chỉ số ES và EF của C (nhập dạng ES-EF, VD: 1-3)", type: "text", ans: "1-3", pts: 0.25 },
+            { id: "e5_c_ls", label: "b) Chỉ số LS và LF của C (nhập dạng LS-LF, VD: 2-4)", type: "text", ans: "2-4", pts: 0.25 },
+            { id: "e5_d_slack", label: "c) Độ dư (Slack) của công việc D (tuần)", type: "number", ans: "3", pts: 0.25 },
+            { id: "e5_e_slack", label: "d) Độ dư (Slack) của công việc E (tuần)", type: "number", ans: "0", pts: 0.25 }
+          ],
+          exp: "Bảng chỉ số: A(0-1|0-1|S=0), B(1-4|1-4|S=0), <strong>C(ES-EF = 1-3 | LS-LF = 2-4 | Slack=1)</strong>, <strong>D(1-3|4-6|Slack=3)</strong>, <strong>E(4-6|4-6|Slack=0)</strong>, F(6-7|6-7|S=0), G(7-8|7-8|S=0)."
+        },
+        {
+          num: 23,
+          prompt: "Đánh giá tác động tiến độ khi công việc C bị kéo dài thêm 2 tuần.",
+          fields: [
+            { id: "e5_delay", label: "Nếu việc C kéo dài thêm 2 tuần (thành 4 tuần), dự án mất bao nhiêu tuần?", type: "number", ans: "9", pts: 0.5 }
+          ],
+          exp: "C có Slack = 1 tuần, nên khi C kéo dài thêm 2 tuần (từ 2 lên 4 tuần), đường A-C-E-F-G tăng lên 1+4+2+1+1 = <strong>9</strong> tuần (dự án trễ 1 tuần)."
+        }
+      ]
+    }
+  },
+
+  // ==================== ĐỀ 6: SƠ ĐỒ MẠNG CPM (GIẢI CHẠY SV) ====================
+  {
+    name: "Đề số 6 (CPM - Giải chạy SV)",
+    mc: [],
+    essay: {
+      scenario: `
+        <p><strong>Tình huống (Sơ đồ mạng CPM — Tổ chức Giải chạy gây quỹ học bổng, bắt đầu từ Tuần 0):</strong></p>
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Công việc</th><th>Nội dung công việc</th><th>Việc trước</th><th>Thời gian (tuần)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>A</strong></td><td>Xin phép tổ chức &amp; duyệt kế hoạch</td><td>—</td><td>2</td></tr>
+            <tr><td><strong>B</strong></td><td>Vận động nhà tài trợ</td><td>A</td><td>3</td></tr>
+            <tr><td><strong>C</strong></td><td>Mở cổng đăng ký &amp; truyền thông</td><td>A</td><td>4</td></tr>
+            <tr><td><strong>D</strong></td><td>Khảo sát cung đường chạy &amp; xin cấp phép lộ trình</td><td>A</td><td>2</td></tr>
+            <tr><td><strong>E</strong></td><td>Đặt in áo đấu, huy chương &amp; bộ race-kit</td><td>B, C</td><td>2</td></tr>
+            <tr><td><strong>F</strong></td><td>Bố trí đội y tế, tiếp nước &amp; tình nguyện viên</td><td>D</td><td>2</td></tr>
+            <tr><td><strong>G</strong></td><td>Rà soát tổng thể &amp; chạy thử nghiệm</td><td>E, F</td><td>1</td></tr>
+            <tr><td><strong>H</strong></td><td>Tổ chức giải chạy chính thức</td><td>G</td><td>1</td></tr>
+          </tbody>
+        </table></div>
+      `,
+      questions: [
+        {
+          num: 21,
+          prompt: "Xác định đường găng (Critical Path) và tổng thời gian hoàn thành dự án.",
+          fields: [
+            { id: "e6_cp", label: "a) Đường găng (Critical Path) của dự án", type: "select", options: ["", "A-B-E-G-H", "A-C-E-G-H", "A-D-F-G-H"], ans: "A-C-E-G-H", pts: 0.3 },
+            { id: "e6_dur", label: "b) Thời gian hoàn thành dự án (tuần)", type: "number", ans: "10", pts: 0.2 }
+          ],
+          exp: "3 đường đi: A-B-E-G-H = 9 tuần; <strong>A-C-E-G-H = 10 tuần</strong>; A-D-F-G-H = 8 tuần → Đường găng là <strong>A-C-E-G-H</strong> (<strong>10</strong> tuần)."
+        },
+        {
+          num: 22,
+          prompt: "Tính độ dư (Slack) và các chỉ số ES/EF, LS/LF của những công việc được yêu cầu.",
+          fields: [
+            { id: "e6_b_slack", label: "a) Độ dư (Slack) của công việc B (tuần)", type: "number", ans: "1", pts: 0.25 },
+            { id: "e6_d_slack", label: "b) Độ dư (Slack) của công việc D (tuần)", type: "number", ans: "4", pts: 0.25 },
+            { id: "e6_f_ls", label: "c) Chỉ số LS và LF của F (nhập dạng LS-LF, VD: 6-8)", type: "text", ans: "6-8", pts: 0.25 },
+            { id: "e6_g_es", label: "d) Chỉ số ES và EF của G (nhập dạng ES-EF, VD: 8-9)", type: "text", ans: "8-9", pts: 0.25 }
+          ],
+          exp: "Chỉ số: A(0-2|0-2|S=0), <strong>B(2-5|3-6|Slack=1)</strong>, C(2-6|2-6|S=0), <strong>D(2-4|6-8|Slack=4)</strong>, E(6-8|6-8|S=0), <strong>F(ES-EF = 4-6 | LS-LF = 6-8 | Slack=2)</strong>, <strong>G(ES-EF = 8-9 | LS-LF = 8-9 | Slack=0)</strong>, H(9-10|9-10|S=0)."
+        },
+        {
+          num: 23,
+          prompt: "Xử lý tình huống nhân sự phát sinh trong quá trình thực hiện công việc B.",
+          fields: [
+            { id: "e6_rev", label: "Khi thực hiện việc B, thành viên nhắn 'Sếp gọi nhà tài trợ giúp em với'. Đây là hiện tượng gì?", type: "select", options: ["", "Ủy quyền ngược", "Trao quyền toàn diện", "Tư duy bầy đàn"], ans: "Ủy quyền ngược", pts: 0.5 }
+          ],
+          exp: "Nhân viên đẩy ngược nhiệm vụ được giao lên cho quản lý là hiện tượng <strong>Ủy quyền ngược</strong> (cần giữ quyền sở hữu vấn đề cho nhân viên và đặt câu hỏi gợi mở)."
+        }
+      ]
+    }
+  }
+];
+
+let currentExam = null;
+let timerInterval = null;
+let secondsLeft = 3600;
+let submitted = false;
+let currentEssayIndex = 0;
+let lastResultSummary = null;
+
+function getAllMC() {
+  return EXAMS.flatMap(e => e.mc);
+}
+
+function buildRandomExam(essayIdx = null) {
+  const allMC = getAllMC();
+  const shuffled = [...allMC].sort(() => Math.random() - 0.5).slice(0, 20);
+  const chosenEssayIdx = essayIdx !== null ? essayIdx : Math.floor(Math.random() * EXAMS.length);
+  currentEssayIndex = chosenEssayIdx;
+  return {
+    name: "Đề ngẫu nhiên",
+    mc: shuffled,
+    essay: EXAMS[chosenEssayIdx].essay
+  };
+}
+
+function loadExam() {
+  submitted = false;
+  lastResultSummary = null;
+  clearInterval(timerInterval);
+  secondsLeft = 3600;
+  document.getElementById("scoreBanner").style.display = "none";
+  document.getElementById("btnSubmit").disabled = false;
+  document.getElementById("btnSubmitSide").disabled = false;
+  document.getElementById("btnSubmitMobile").disabled = false;
+  document.getElementById("btnSwapEssay").disabled = false;
+
+  const val = document.getElementById("examSelect").value;
+  if (val === "random") {
+    currentExam = buildRandomExam();
+  } else {
+    const idx = parseInt(val, 10);
+    currentEssayIndex = idx;
+    const base = EXAMS[idx];
+    const mcList = base.mc.length > 0
+      ? base.mc
+      : [...getAllMC()].sort(() => Math.random() - 0.5).slice(0, 20);
+    currentExam = { name: base.name, mc: mcList, essay: base.essay };
+  }
+
+  renderMC();
+  renderEssay();
+  renderNav();
+  updateTotalProgress();
+  startTimer();
+}
+
+function randomizeEssayOnly() {
+  if (submitted) return;
+  let nextIdx = Math.floor(Math.random() * EXAMS.length);
+  if (EXAMS.length > 1 && nextIdx === currentEssayIndex) {
+    nextIdx = (nextIdx + 1) % EXAMS.length;
+  }
+  currentEssayIndex = nextIdx;
+  currentExam.essay = EXAMS[nextIdx].essay;
+  renderEssay();
+  renderEssayNav();
+  updateTotalProgress();
+}
+
+function startTimer() {
+  const el = document.getElementById("timer");
+  const update = () => {
+    const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+    const s = String(secondsLeft % 60).padStart(2, "0");
+    el.textContent = `${m}:${s}`;
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!submitted) submitExam();
+      return;
+    }
+    secondsLeft--;
+  };
+  update();
+  timerInterval = setInterval(update, 1000);
+}
+
+function openVroomSheet() {
+  const sheet = document.getElementById("vroomCheatSheet");
+  sheet.open = true;
+  sheet.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderMC() {
+  const container = document.getElementById("mcContainer");
+  container.innerHTML = currentExam.mc.map((item, idx) => `
+    <div class="q-item" id="q-${idx}">
+      <div class="q-header">
+        <div class="q-title">Câu ${idx + 1}. ${item.q}</div>
+        <span class="q-pts">0,4 điểm</span>
+      </div>
+      ${item.vroom ? `<button type="button" class="vroom-ref" onclick="openVroomSheet()">📊 Mở 2 bảng tra cứu Vroom–Yetton</button>` : ""}
+      <div class="options" style="margin-top:8px;">
+        ${item.opts.map((opt, oIdx) => `
+          <label class="opt-label" id="lbl-${idx}-${oIdx}">
+            <input type="radio" name="q${idx}" value="${oIdx}" onchange="markDone(${idx})" />
+            <span>${opt}</span>
+          </label>
+        `).join("")}
+      </div>
+      <div class="explain" id="exp-${idx}"><strong>Giải thích:</strong> ${item.exp}</div>
+    </div>
+  `).join("");
+}
+
+function renderEssay() {
+  const container = document.getElementById("essayContainer");
+  const es = currentExam.essay;
+  const questionsHtml = es.questions.map((eq) => {
+    const qTotalPts = +eq.fields.reduce((sum, f) => sum + f.pts, 0).toFixed(2);
+    return `
+      <div class="q-item" id="q-${eq.num - 1}">
+        <div class="q-header">
+          <div class="q-title">Câu ${eq.num}. ${eq.prompt}</div>
+          <span class="q-pts">${String(qTotalPts).replace(".", ",")} điểm</span>
+        </div>
+        <button type="button" class="scenario-ref" onclick="scrollToEl('essayScenarioBox')">📋 Xem lại bảng tình huống</button>
+        <div class="short-inputs">
+          ${eq.fields.map(f => `
+            <div class="input-group" id="grp-${f.id}">
+              <label for="${f.id}">${f.label}</label>
+              ${f.type === "select"
+                ? `<select id="${f.id}" onchange="markEssayQuestion(${eq.num})">${f.options.map(o => `<option value="${o}">${o || "-- Chọn đáp án --"}</option>`).join("")}</select>`
+                : `<input type="text" ${f.type === "number" ? 'inputmode="decimal"' : ""} id="${f.id}" placeholder="Nhập kết quả..." oninput="markEssayQuestion(${eq.num})" />`
+              }
+            </div>
+          `).join("")}
+        </div>
+        <div id="escore-${eq.num}"></div>
+        <div class="explain" id="eexp-${eq.num}"><strong>Giải thích Câu ${eq.num}:</strong> ${eq.exp}</div>
+      </div>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="essay-scenario" id="essayScenarioBox">${es.scenario}</div>
+    ${questionsHtml}
+  `;
+}
+
+function renderEssayNav() {
+  const navEssay = document.getElementById("navGridEssay");
+  navEssay.innerHTML = currentExam.essay.questions.map(eq => `
+    <button type="button" class="nav-btn" id="nav-e-${eq.num}" onclick="jumpToQuestion('q-${eq.num - 1}')">Câu ${eq.num}</button>
+  `).join("");
+}
+
+function renderNav() {
+  const navMC = document.getElementById("navGridMC");
+  let html = "";
+  for (let i = 0; i < 20; i++) {
+    html += `<button type="button" class="nav-btn" id="nav-${i}" onclick="jumpToQuestion('q-${i}')">${i + 1}</button>`;
+  }
+  navMC.innerHTML = html;
+  renderEssayNav();
+}
+
+function toggleMobileNav(open) {
+  document.getElementById("sidebarDrawer").classList.toggle("open", open);
+  document.getElementById("sidebarBackdrop").classList.toggle("open", open);
+}
+
+function jumpToQuestion(id) {
+  toggleMobileNav(false);
+  scrollToEl(id);
+}
+
+function scrollToEl(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function markDone(idx) {
+  if (submitted) return;
+  document.getElementById(`nav-${idx}`).classList.add("done");
+  updateTotalProgress();
+}
+
+function markEssayQuestion(num) {
+  if (submitted) return;
+  const eq = currentExam.essay.questions.find(q => q.num === num);
+  if (!eq) return;
+  const filledCount = eq.fields.filter(f => document.getElementById(f.id).value.trim() !== "").length;
+  const btn = document.getElementById(`nav-e-${num}`);
+  btn.classList.remove("done", "partial");
+  if (filledCount === eq.fields.length) {
+    btn.classList.add("done");
+  } else if (filledCount > 0) {
+    btn.classList.add("partial");
+  }
+  updateTotalProgress();
+}
+
+function updateTotalProgress() {
+  const mcDone = document.querySelectorAll('#mcContainer input[type="radio"]:checked').length;
+  const essayDone = currentExam.essay.questions.filter(eq =>
+    eq.fields.every(f => {
+      const el = document.getElementById(f.id);
+      return el && el.value.trim() !== "";
+    })
+  ).length;
+  const text = `${mcDone + essayDone}/23`;
+  document.getElementById("progressCount").textContent = text;
+  document.getElementById("mobileProgress").textContent = text;
+}
+
+function normalizeVal(v) {
+  return v.trim().replace(/,/g, ".").replace(/\s+/g, "").toLowerCase();
+}
+
+function submitExam() {
+  if (submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+  toggleMobileNav(false);
+  document.getElementById("btnSubmit").disabled = true;
+  document.getElementById("btnSubmitSide").disabled = true;
+  document.getElementById("btnSubmitMobile").disabled = true;
+  document.getElementById("btnSwapEssay").disabled = true;
+
+  let mcCorrect = 0;
+  const mcDetails = [];
+  currentExam.mc.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const navBtn = document.getElementById(`nav-${idx}`);
+    document.getElementById(`exp-${idx}`).style.display = "block";
+
+    item.opts.forEach((_, oIdx) => {
+      const radio = document.querySelector(`input[name="q${idx}"][value="${oIdx}"]`);
+      radio.disabled = true;
+      if (oIdx === item.ans) {
+        document.getElementById(`lbl-${idx}-${oIdx}`).classList.add("correct");
+      }
+    });
+
+    const userIdx = selected ? parseInt(selected.value, 10) : -1;
+    const isOk = userIdx === item.ans;
+    if (isOk) {
+      mcCorrect++;
+      navBtn.classList.remove("done");
+      navBtn.classList.add("res-ok");
+    } else {
+      if (selected) {
+        document.getElementById(`lbl-${idx}-${selected.value}`).classList.add("wrong");
+      }
+      navBtn.classList.remove("done");
+      navBtn.classList.add("res-bad");
+    }
+
+    mcDetails.push({
+      num: idx + 1,
+      q: item.q,
+      chosen: userIdx >= 0 ? item.opts[userIdx] : "(Chưa chọn)",
+      correct: item.opts[item.ans],
+      isOk,
+      exp: item.exp
+    });
+  });
+
+  let essayPts = 0;
+  const essayDetails = [];
+  currentExam.essay.questions.forEach(eq => {
+    let qPts = 0;
+    const qMaxPts = +eq.fields.reduce((s, f) => s + f.pts, 0).toFixed(2);
+    let rightCount = 0;
+    const fieldResults = [];
+
+    eq.fields.forEach(f => {
+      const el = document.getElementById(f.id);
+      const grp = document.getElementById(`grp-${f.id}`);
+      el.disabled = true;
+      const rawVal = el.value.trim();
+      const userVal = normalizeVal(rawVal);
+      const trueVal = normalizeVal(f.ans);
+      const ok = userVal === trueVal;
+
+      if (ok) {
+        qPts += f.pts;
+        rightCount++;
+        grp.classList.add("ok");
+      } else {
+        grp.classList.add("bad");
+        const hint = document.createElement("small");
+        hint.style.color = "#dc2626";
+        hint.style.fontWeight = "700";
+        hint.textContent = `Đáp án đúng: ${f.ans}`;
+        grp.appendChild(hint);
+      }
+
+      fieldResults.push({
+        label: f.label,
+        user: rawVal || "(Trống)",
+        ans: f.ans,
+        ok
+      });
+    });
+
+    qPts = +qPts.toFixed(2);
+    essayPts += qPts;
+
+    const scoreBox = document.getElementById(`escore-${eq.num}`);
+    const statusCls = rightCount === eq.fields.length ? "ok" : (rightCount > 0 ? "partial" : "bad");
+    scoreBox.innerHTML = `<span class="q-score-tag ${statusCls}">Kết quả Câu ${eq.num}: ${qPts}/${qMaxPts} điểm</span>`;
+
+    document.getElementById(`eexp-${eq.num}`).style.display = "block";
+    const navBtn = document.getElementById(`nav-e-${eq.num}`);
+    navBtn.classList.remove("done", "partial");
+    navBtn.classList.add(`res-${statusCls}`);
+
+    essayDetails.push({
+      num: eq.num,
+      prompt: eq.prompt,
+      qPts,
+      qMaxPts,
+      fieldResults,
+      exp: eq.exp
+    });
+  });
+
+  const mcPts = +(mcCorrect * 0.4).toFixed(2);
+  essayPts = +essayPts.toFixed(2);
+  const total = +(mcPts + essayPts).toFixed(2);
+
+  lastResultSummary = {
+    examName: currentExam.name,
+    timestamp: new Date().toLocaleString("vi-VN"),
+    mcCorrect,
+    mcPts,
+    essayPts,
+    total,
+    mcDetails,
+    essayScenario: currentExam.essay.scenario,
+    essayDetails
+  };
+
+  document.getElementById("mcCount").textContent = `${mcCorrect}/20`;
+  document.getElementById("mcScore").textContent = `${mcPts}/8`;
+  document.getElementById("essayScore").textContent = `${essayPts}/2`;
+  document.getElementById("totalScore").textContent = `${total}/10`;
+  document.getElementById("scoreBanner").style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function exportResultHTML() {
+  if (!lastResultSummary) return;
+  const r = lastResultSummary;
+  const mcHtml = r.mcDetails.map(d => `
+    <div style="margin-bottom:14px;padding:12px;border:1px solid ${d.isOk ? "#86efac" : "#fca5a5"};border-radius:8px;background:${d.isOk ? "#f0fdf4" : "#fef2f2"};">
+      <div style="font-weight:700;margin-bottom:6px;">Câu ${d.num}. ${escapeHtml(d.q)}</div>
+      <div>Bạn chọn: <strong>${escapeHtml(d.chosen)}</strong> ${d.isOk ? "✅" : `❌ · Đáp án đúng: <strong>${escapeHtml(d.correct)}</strong>`}</div>
+      <div style="margin-top:6px;font-size:0.9rem;color:#1e3a8a;"><em>Giải thích:</em> ${d.exp}</div>
+    </div>
+  `).join("");
+
+  const essayHtml = r.essayDetails.map(eq => `
+    <div style="margin-bottom:14px;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;">
+      <div style="font-weight:700;margin-bottom:8px;">Câu ${eq.num}. ${escapeHtml(eq.prompt)} (${eq.qPts}/${eq.qMaxPts} điểm)</div>
+      <ul style="margin:0 0 8px 18px;padding:0;">
+        ${eq.fieldResults.map(fr => `
+          <li>${escapeHtml(fr.label)}: <strong>${escapeHtml(fr.user)}</strong> ${fr.ok ? "✅" : `❌ (Đúng: <strong>${escapeHtml(fr.ans)}</strong>)`}</li>
+        `).join("")}
+      </ul>
+      <div style="font-size:0.9rem;color:#1e3a8a;"><em>Giải thích:</em> ${eq.exp}</div>
+    </div>
+  `).join("");
+
+  const outHtml = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kết quả luyện đề - ${escapeHtml(r.examName)}</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 14px; color: #0f172a; line-height: 1.5; background: #f8fafc; }
+  .summary { background: #1e3a8a; color: #fff; padding: 18px; border-radius: 10px; margin-bottom: 18px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9rem; background: #fff; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: center; }
+  th { background: #1e3a8a; color: #fff; }
+  td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+  <div class="summary">
+    <h1 style="margin:0 0 6px;font-size:1.25rem;">Kết quả: ${escapeHtml(r.examName)}</h1>
+    <div>Thời gian nộp: ${escapeHtml(r.timestamp)}</div>
+    <div style="margin-top:8px;font-size:1.1rem;"><strong>Tổng điểm: ${r.total}/10</strong> · Trắc nghiệm: ${r.mcPts}/8 (${r.mcCorrect}/20 câu) · Tự luận: ${r.essayPts}/2</div>
+  </div>
+  <h2>Phần 1. Trắc nghiệm</h2>
+  ${mcHtml}
+  <h2>Phần 2. Tự luận (Câu 21–23)</h2>
+  <div style="padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;margin-bottom:14px;">${r.essayScenario}</div>
+  ${essayHtml}
+</body>
+</html>`;
+
+  const blob = new Blob([outHtml], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "ket-qua-luyen-de.html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+loadExam();
+</script>
+</body>
+</html>
